@@ -1,7 +1,7 @@
 # Database models and schema definitions of the project.
 
 from datetime import datetime, timedelta
-from extensions import db
+from .extensions import db
 
 # Association: doctor - department (one doctor - one department)
 class Department(db.Model):

@@ -18,6 +18,24 @@ Setup (Windows PowerShell):
 7. flask --app run db upgrade
 8. python run.py
 
-Notes:
-- The design uses Users (roles), Doctor/Patient profiles, Appointments, Treatments, and Availability.
-- I implemented conflict prevention by checking exact time slots and availability.
+
+File Run
+
+1) Virtual Environment- & C:/Users/shriy/Downloads/Hospital-Management-System/.venv/Scripts/Activate.ps1
+
+2) Requirements- pip install -r requirements.txt
+
+3) Set Flask environment variables- $env:FLASK_APP = "run.py"
+    				    $env:FLASK_DEBUG = "1"
+
+4) Initialize the database- flask db init
+   			    flask db migrate -m "initial models"
+   			    flask db upgrade
+
+5) Create an admin use- python -m backend.create_admin
+
+6) Run the backend server- python run.py
+
+7) You should see:  * Serving Flask app 'backend.app'
+ 		    * Debug mode: on
+ 		    * Running on http://127.0.0.1:5000
