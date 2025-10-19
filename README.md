@@ -36,6 +36,10 @@ File Run
 
 6) Run the backend server- python run.py
 
-7) You should see:  * Serving Flask app 'backend.app'
+7) flask run- To run the flask backend
+
+8) You should see:  * Serving Flask app 'backend.app'
  		    * Debug mode: on
  		    * Running on http://127.0.0.1:5000
+
+9) Run Frontend- npm run dev

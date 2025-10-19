@@ -66,7 +66,7 @@ from flask import Flask
 from flask_migrate import Migrate
 from flask_login import LoginManager
 from .config import Config
-from .extensions import db, migrate, login_manager
+from .extensions import db
 from .models import User
 from .routes import register_routes 
 
