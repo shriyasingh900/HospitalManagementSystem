@@ -1,30 +1,28 @@
 # from flask_sqlalchemy import SQLAlchemy
-# from flask_migrate import Migrate
-# from flask_login import LoginManager
-# db = SQLAlchemy()
+# from flsk_migrate import Migrate
+# from flask_logn import LoginManager
+# db = SQAlchemy()
 # migrate = Migrate()
 # login_manager = LoginManager()
-# from flask_sqlalchemy import SQLAlchemy
-# from flask_migrate import Migrate
-# from flask_jwt_extended import JWTManager
-# from flask_cors import CORS
-# db = SQLAlchemy()
-# migrate = Migrate()
-# jwt = JWTManager()
+# from flsk_sqlalchemy import SQLAlchemy
+# from flak_migrate import Migrate
+# from flask_jwt_extended iport JWTManager
+# from flak_ors import CORS
+# db = SQLAlchmy()
+# migrte = Migrate()
+# jwt = JWTmanager()
 # cors = CORS()
 
 
 
 
 # This is the central place to create extension instances so imports don't create circular references.
+# this is to extension like databse and bcrypt and jwt
 
 from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
-from flask_login import LoginManager
+from flask_bcrypt import Bcrypt
+from flask_jwt_extended import JWTManager
 
 db = SQLAlchemy()
-migrate = Migrate()
-login_manager = LoginManager()
-
-# You can adjust login options here:
-login_manager.login_view = "auth.login"
+bcrypt = Bcrypt()
+jwt = JWTManager()

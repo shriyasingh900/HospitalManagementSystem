@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this's thr Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>Admin Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/admin/dashboard" class="nav-link text-white">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manage_doctors" class="nav-link active">
+                            <i class="fas fa-user-md me-2"></i>Manage Doctors
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manage_patients" class="nav-link text-white">
+                            <i class="fas fa-users me-2"></i>Manage Patients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/appointments" class="nav-link text-white">
+                            <i class="fas fa-calendar-alt me-2"></i>Appointments
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- this's thr Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Manage Doctors</h1>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">All Doctors</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="doctorsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Specialization</th>
+                                    <th>License Number</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--itll  Will be populated by Javascripts -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this's for Load doctor data's
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Admin'}!`;
+// Hide load spinner if  there any
+    async function loadDoctors() {
+        try {
+            const doctors = await authService.makeRequest('/admin/doctors');
+            if (doctors) {
+                const tbody = document.querySelector('#doctorsTable tbody');
+                tbody.innerHTML = doctors.map(doctor => `
+                    <tr>
+                        <td>${doctor.user?.username || 'N/A'}</td>
+                        <td>${doctor.user?.email || 'N/A'}</td>
+                        <td>${doctor.specialization}</td>
+                        <td>${doctor.license_number}</td>
+                        <td>${doctor.phone || 'N/A'}</td>
+                        <td>
+                            <span class="badge bg-${doctor.is_available ? 'success' : 'danger'}">
+                                ${doctor.is_available ? 'Available' : 'Not Available'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="editDoctor(${doctor.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteDoctor(${doctor.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading doctors:', error);
+        }
+    }
+// this's for Edit doctor
+    function editDoctor(doctorId) {
+        alert('Edit doctor functionality: ' + doctorId);
+        // Implementing edit functionlity
+    }
+// this for Delete doctor
+    function deleteDoctor(doctorId) {
+        if (confirm('Are you sure you want to delete this doctor?')) {
+            alert('Delete doctor functionality: ' + doctorId);
+            // Implementing delete functonalty
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDoctors);
+</script>
+{% endblock %}

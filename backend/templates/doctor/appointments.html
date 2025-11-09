@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this's Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user-md me-2"></i>Doctor Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/doctor/dashboard" class="nav-link text-white">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/doctor/appointments" class="nav-link active">
+                            <i class="fas fa-calendar-alt me-2"></i>My Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/doctor/patient_history" class="nav-link text-white">
+                            <i class="fas fa-file-medical me-2"></i>Patient History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- its thr Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">My Appointments</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadAppointments()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Appointments List</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="appointmentsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Appointment Date</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- itll Will be populated by Javascripting -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is for Show nav and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, Dr. ${authService.getUser()?.username || 'Doctor'}!`;
+
+    async function loadAppointments() {
+        try {
+            const appointments = await authService.makeRequest('/doctor/appointments');
+            if (appointments) {
+                const tbody = document.querySelector('#appointmentsTable tbody');
+                tbody.innerHTML = appointments.map(appointment => `
+                    <tr>
+                        <td>${appointment.patient?.user?.username || 'N/A'}</td>
+                        <td>${new Date(appointment.appointment_date).toLocaleString()}</td>
+                        <td>${appointment.reason || 'No reason provided'}</td>
+                        <td>
+                            <select class="form-select form-select-sm" onchange="updateAppointmentStatus(${appointment.id}, this.value)">
+                                <option value="scheduled" ${appointment.status === 'scheduled' ? 'selected' : ''}>Scheduled</option>
+                                <option value="completed" ${appointment.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                <option value="cancelled" ${appointment.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" value="${appointment.notes || ''}" 
+                                   onchange="updateAppointmentNotes(${appointment.id}, this.value)" 
+                                   placeholder="Add notes...">
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="startTreatment(${appointment.id})">
+                                <i class="fas fa-file-medical me-1"></i>Treatment
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading appointments:', error);
+        }
+    }
+
+    async function updateAppointmentStatus(appointmentId, status) {
+        try {
+            const response = await authService.makeRequest(`/doctor/appointments/${appointmentId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ status })
+            });
+            if (response) {
+                alert('Appointment status updated successfully!');
+            }
+        } catch (error) {
+            console.error('Error updating appointment status:', error);
+            alert('Error updating appointment status');
+        }
+    }
+
+    async function updateAppointmentNotes(appointmentId, notes) {
+        try {
+            const response = await authService.makeRequest(`/doctor/appointments/${appointmentId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ notes })
+            });
+            if (response) {
+                // Succes - theres nno need to alert for every note change
+            }
+        } catch (error) {
+            console.error('Error updating appointment notes:', error);
+        }
+    }
+
+    function startTreatment(appointmentId) {
+        alert('Start treatment for appointment: ' + appointmentId);
+        // its to Redirect to thr treatment page or open modal
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAppointments);
+</script>
+{% endblock %}

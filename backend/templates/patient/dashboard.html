@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this's side bar---- -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user me-2"></i>Patient Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/patient/dashboard" class="nav-link active">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/book_appointment" class="nav-link text-white">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/history" class="nav-link text-white">
+                            <i class="fas fa-history me-2"></i>My History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!--this is thr Main Content ====-->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Patient Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshStats()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statcards +++-->
+            <div class="row">
+                <div class="col-xl-4 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Appointments</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalAppointments">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Upcoming Appointments</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="upcomingAppointments">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Treatment History</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="treatmentHistory">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-file-medical fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- this is to dislaying all the upcomings apointsments -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Upcoming Appointments</h6>
+                            <a href="/patient/book_appointment" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i>Book New
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="upcomingAppointmentsTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Doctor</th>
+                                            <th>Appointment Date</th>
+                                            <th>Reason</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- itll Will be populated by JavaScripting===== -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is to showing the nav bar and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
+
+    async function loadPatientDashboard() {
+        try {
+            const stats = await authService.makeRequest('/patient/dashboard');
+            if (stats) {
+                document.getElementById('totalAppointments').textContent = stats.total_appointments;
+                document.getElementById('upcomingAppointments').textContent = stats.upcoming_appointments;
+                document.getElementById('treatmentHistory').textContent = stats.treatment_history;
+            }
+
+            // this is to loading upcoming apointment
+            const appointments = await authService.makeRequest('/patient/appointments');
+            if (appointments) {
+                const upcoming = appointments.filter(apt => 
+                    new Date(apt.appointment_date) > new Date() && apt.status === 'scheduled'
+                );
+                // Populateing the upcoming apointments tables
+                const tbody = document.querySelector('#upcomingAppointmentsTable tbody');
+                tbody.innerHTML = upcoming.map(appointment => `
+                    <tr>
+                        <td>Dr. ${appointment.doctor?.user?.username || 'N/A'}</td>
+                        <td>${new Date(appointment.appointment_date).toLocaleString()}</td>
+                        <td>${appointment.reason || 'No reason provided'}</td>
+                        <td>
+                            <span class="badge bg-${getStatusBadgeColor(appointment.status)}">
+                                ${appointment.status}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning" onclick="rescheduleAppointment(${appointment.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="cancelAppointment(${appointment.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading patient dashboard:', error);
+        }
+    }
+// this is for get the status badge colors
+    function getStatusBadgeColor(status) {
+        switch (status) {
+            case 'scheduled': return 'primary';
+            case 'completed': return 'success';
+            case 'cancelled': return 'danger';
+            default: return 'secondary';
+        }
+    }
+// this is for reschdule apointment
+    function rescheduleAppointment(appointmentId) {
+        alert('Reschedule appointment: ' + appointmentId);
+    }
+// this is for canceling apointment
+    async function cancelAppointment(appointmentId) {
+        if (confirm('Are you sure you want to cancel this appointment?')) {
+            try {
+                const response = await authService.makeRequest(`/patient/appointments/${appointmentId}`, {
+                    method: 'DELETE'
+                });
+                if (response) {
+                    alert('Appointment cancelled successfully!');
+                    loadPatientDashboard();
+                }
+            } catch (error) {
+                console.error('Error cancelling appointment:', error);
+                alert('Error cancelling appointment');
+            }
+        }
+    }
+// this is for refreshin the stat
+    async function refreshStats() {
+        await loadPatientDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPatientDashboard);
+</script>
+{% endblock %}

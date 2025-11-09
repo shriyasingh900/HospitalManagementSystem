@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- its thr Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user me-2"></i>Patient Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/patient/dashboard" class="nav-link text-white">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/book_appointment" class="nav-link text-white">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/history" class="nav-link active">
+                            <i class="fas fa-history me-2"></i>My History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- this's Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">My Medical History</h1>
+            </div>
+
+            <!-- its thr Treatment History of pateint -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Treatment History</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="treatmentHistoryTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Treatment Date</th>
+                                    <th>Follow-up Date</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- itll Will be populated by javaScripting======= -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- its to thr Apointment History+++++ -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Appointment History</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="appointmentHistoryTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Appointment Date</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Doctor's Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- itll Will be populated by JavaScripting++++ -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is for showing the nav bar and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
+
+    async function loadTreatmentHistory() {
+        try {
+            const treatments = await authService.makeRequest('/patient/treatments');
+            if (treatments) {
+                const tbody = document.querySelector('#treatmentHistoryTable tbody');
+                tbody.innerHTML = treatments.map(treatment => `
+                    <tr>
+                        <td>Dr. ${treatment.doctor?.user?.username || 'N/A'}</td>
+                        <td>${treatment.diagnosis}</td>
+                        <td>${treatment.prescription || 'No prescription'}</td>
+                        <td>${new Date(treatment.treatment_date).toLocaleDateString()}</td>
+                        <td>${treatment.follow_up_date ? new Date(treatment.follow_up_date).toLocaleDateString() : 'Not scheduled'}</td>
+                        <td>${treatment.treatment_notes || 'No notes'}</td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading treatment history:', error);
+        }
+    }
+// this is for showin the apointment history of pateint
+    async function loadAppointmentHistory() {
+        try {
+            const appointments = await authService.makeRequest('/patient/appointments');
+            if (appointments) {
+                const tbody = document.querySelector('#appointmentHistoryTable tbody');
+                tbody.innerHTML = appointments.map(appointment => `
+                    <tr>
+                        <td>Dr. ${appointment.doctor?.user?.username || 'N/A'}</td>
+                        <td>${new Date(appointment.appointment_date).toLocaleString()}</td>
+                        <td>${appointment.reason || 'No reason provided'}</td>
+                        <td>
+                            <span class="badge bg-${getStatusBadgeColor(appointment.status)}">
+                                ${appointment.status}
+                            </span>
+                        </td>
+                        <td>${appointment.notes || 'No notes'}</td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading appointment history:', error);
+        }
+    }
+// this is for get the status badge colors
+    function getStatusBadgeColor(status) {
+        switch (status) {
+            case 'scheduled': return 'primary';
+            case 'completed': return 'success';
+            case 'cancelled': return 'danger';
+            default: return 'secondary';
+        }
+    }
+// this is to loading a treatment and a apointment history when some document is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        loadTreatmentHistory();
+        loadAppointmentHistory();
+    });
+</script>
+{% endblock %}

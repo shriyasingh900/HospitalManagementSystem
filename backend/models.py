@@ -1,140 +1,157 @@
-# Database models and schema definitions of the project.
+# ================================-------------============================
+# this is to Database models and schema definitions of the project.
+# ========================================================-------------====
 
-from datetime import datetime, timedelta
-from .extensions import db
+from extensions import db, bcrypt
+from datetime import datetime
+from flask_bcrypt import generate_password_hash, check_password_hash
 
-# Association: doctor - department (one doctor - one department)
-class Department(db.Model):
-    __tablename__ = 'departments'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), unique=True, nullable=False)
-    description = db.Column(db.String(255))
-
-    doctors = db.relationship('Doctor', backref='department', lazy=True)
-
-    def to_dict(self):
-        return {"id": self.id, "name": self.name, "description": self.description}
-
+# ======------============== USERs MODEL =======-------=============
+# this is to User model
 class User(db.Model):
-    __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(200), nullable=False)
-    role = db.Column(db.String(20), nullable=False)  # 'admin', 'doctor', 'patient'
+    password_hash = db.Column(db.String(128), nullable=False)
+    role = db.Column(db.String(20), nullable=False)  # admin, doctor, pateint
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # relationship: if doctor - link in Doctor table, if patient -link in Patient table
-    doctor = db.relationship('Doctor', back_populates='user', uselist=False)
-    patient = db.relationship('Patient', back_populates='user', uselist=False)
+    # this is for set password using hashing
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password).decode('utf-8')
 
-    def set_password(self, hashfunc):
-        self.password_hash = hashfunc
+    # this is for verify hash password
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
 
+    # this is for convert user object to dictonary
     def to_dict(self):
-        return {"id": self.id, "username": self.username, "email": self.email, "role": self.role}
+        return {
+            'id': self.id,
+            'username': self.username,
+            'email': self.email,
+            'role': self.role,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
 
-# Doctor profile and details
+
+# =========-----=========== DOCTORs MODEL ====________================
+# this is to Doctors models
 class Doctor(db.Model):
-    __tablename__ = 'doctors'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    name = db.Column(db.String(120), nullable=False)
-    specialization = db.Column(db.String(120))
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    specialization = db.Column(db.String(100), nullable=False)
+    license_number = db.Column(db.String(50), unique=True, nullable=False)
     phone = db.Column(db.String(20))
-    email = db.Column(db.String(120))
-    department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=True)
-    is_active = db.Column(db.Boolean, default=True)  # blacklisting flag for doctors
+    address = db.Column(db.Text)
+    is_available = db.Column(db.Boolean, default=True)
+    user = db.relationship('User', backref=db.backref('doctor', uselist=False))
 
-    user = db.relationship('User', back_populates='doctor')
-    appointments = db.relationship('Appointment', back_populates='doctor', lazy=True)
-    availabilities = db.relationship('Availability', back_populates='doctor', lazy=True)
-
+    # this is for convert doctor object to dictonary
     def to_dict(self):
         return {
-            "id": self.id, "user_id": self.user_id, "name": self.name,
-            "specialization": self.specialization, "phone": self.phone,
-            "email": self.email, "department_id": self.department_id,
-            "is_active": self.is_active
+            'id': self.id,
+            'user_id': self.user_id,
+            'specialization': self.specialization,
+            'license_number': self.license_number,
+            'phone': self.phone,
+            'address': self.address,
+            'is_available': self.is_available,
+            'user': self.user.to_dict() if self.user else None
         }
 
+
+# =========+++++=========== PATIENT MODEL ========+++++============
+# this is to Pateint models
 class Patient(db.Model):
-    __tablename__ = 'patients'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    name = db.Column(db.String(120), nullable=False)
-    dob = db.Column(db.Date)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    date_of_birth = db.Column(db.Date, nullable=False)
+    gender = db.Column(db.String(10), nullable=False)
     phone = db.Column(db.String(20))
-    email = db.Column(db.String(120))
-    address = db.Column(db.String(255))
-    is_active = db.Column(db.Boolean, default=True)
+    address = db.Column(db.Text)
+    emergency_contact = db.Column(db.String(100))
+    blood_type = db.Column(db.String(5))
+    user = db.relationship('User', backref=db.backref('patient', uselist=False))
 
-    user = db.relationship('User', back_populates='patient')
-    appointments = db.relationship('Appointment', back_populates='patient', lazy=True)
-    treatments = db.relationship('Treatment', back_populates='patient', lazy=True)
-
+    # this is for convert pateint object to dictonary
     def to_dict(self):
         return {
-            "id": self.id, "user_id": self.user_id, "name": self.name,
-            "dob": self.dob.isoformat() if self.dob else None, "phone": self.phone,
-            "email": self.email, "address": self.address, "is_active": self.is_active
+            'id': self.id,
+            'user_id': self.user_id,
+            'date_of_birth': self.date_of_birth.isoformat() if self.date_of_birth else None,
+            'gender': self.gender,
+            'phone': self.phone,
+            'address': self.address,
+            'emergency_contact': self.emergency_contact,
+            'blood_type': self.blood_type,
+            'user': self.user.to_dict() if self.user else None
         }
 
+# ========-------============ APOINTMENT MODELs =======----------=============
+# this is to Apointment models
 class Appointment(db.Model):
-    __tablename__ = 'appointments'
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
-    scheduled_at = db.Column(db.DateTime, nullable=False)
-    status = db.Column(db.String(20), default='booked')  # booked /completed /cancelled /no-show
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patient.id'), nullable=False)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
+    appointment_date = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(20), default='scheduled')  # schduled, completed, canceled
+    reason = db.Column(db.Text)
     notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    patient = db.relationship('Patient', backref=db.backref('appointments', lazy=True))
+    doctor = db.relationship('Doctor', backref=db.backref('appointments', lazy=True))
 
-    patient = db.relationship('Patient', back_populates='appointments')
-    doctor = db.relationship('Doctor', back_populates='appointments')
-    treatment = db.relationship('Treatment', back_populates='appointment', uselist=False)
-
+    # this is for convert apointment object to dictonary
     def to_dict(self):
         return {
-            "id": self.id, "patient_id": self.patient_id, "doctor_id": self.doctor_id,
-            "scheduled_at": self.scheduled_at.isoformat(), "status": self.status,
-            "notes": self.notes
+            'id': self.id,
+            'patient_id': self.patient_id,
+            'doctor_id': self.doctor_id,
+            'appointment_date': self.appointment_date.isoformat(),
+            'status': self.status,
+            'reason': self.reason,
+            'notes': self.notes,
+            'created_at': self.created_at.isoformat(),
+            'patient': self.patient.to_dict() if self.patient else None,
+            'doctor': self.doctor.to_dict() if self.doctor else None
         }
 
+
+# =========+++++++++++=========== TREATMENT MODEL =====------+++===============
+# this is to Treatment model
 class Treatment(db.Model):
-    __tablename__ = 'treatments'
     id = db.Column(db.Integer, primary_key=True)
-    appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id'), nullable=False)
-    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
-    diagnosis = db.Column(db.Text)
-    prescriptions = db.Column(db.Text)
-    notes = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patient.id'), nullable=False)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
+    appointment_id = db.Column(db.Integer, db.ForeignKey('appointment.id'), nullable=True)
+    diagnosis = db.Column(db.Text, nullable=False)
+    prescription = db.Column(db.Text)
+    treatment_notes = db.Column(db.Text)
+    treatment_date = db.Column(db.DateTime, default=datetime.utcnow)
+    follow_up_date = db.Column(db.DateTime, nullable=True)
+    
+    patient = db.relationship('Patient', backref=db.backref('treatments', lazy=True))
+    doctor = db.relationship('Doctor', backref=db.backref('treatments', lazy=True))
+    appointment = db.relationship('Appointment', backref=db.backref('treatment', uselist=False))
 
-    appointment = db.relationship('Appointment', back_populates='treatment')
-    patient = db.relationship('Patient', back_populates='treatments')
-
+    # this is for convert treatment object to dictonary
     def to_dict(self):
         return {
-            "id": self.id, "appointment_id": self.appointment_id, "patient_id": self.patient_id,
-            "doctor_id": self.doctor_id, "diagnosis": self.diagnosis, "prescriptions": self.prescriptions,
-            "notes": self.notes, "created_at": self.created_at.isoformat()
+            'id': self.id,
+            'patient_id': self.patient_id,
+            'doctor_id': self.doctor_id,
+            'appointment_id': self.appointment_id,
+            'diagnosis': self.diagnosis,
+            'prescription': self.prescription,
+            'treatment_notes': self.treatment_notes,
+            'treatment_date': self.treatment_date.isoformat(),
+            'follow_up_date': self.follow_up_date.isoformat() if self.follow_up_date else None,
+            'patient': self.patient.to_dict() if self.patient else None,
+            'doctor': self.doctor.to_dict() if self.doctor else None
         }
 
-# Availability slots for doctors when they can take appointments
-class Availability(db.Model):
-    __tablename__ = 'availabilities'
-    id = db.Column(db.Integer, primary_key=True)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
-    start = db.Column(db.DateTime, nullable=False)
-    end = db.Column(db.DateTime, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    doctor = db.relationship('Doctor', back_populates='availabilities')
-
-    def to_dict(self):
-        return {"id": self.id, "doctor_id": self.doctor_id, "start": self.start.isoformat(), "end": self.end.isoformat()}
 
 
 
@@ -142,15 +159,19 @@ class Availability(db.Model):
 
 
 
+
+
+
+#-----------------++++++++++++++====================================================================
 # from datetime import datetime
 # from werkzeug.security import generate_password_hash, check_password_hash
 # from flask_login import UserMixin
-# from werkzeug.security import generate_password_hash, check_password_has
-# from extensions import db, login_manager
+# from werkzeug.security mport generate_password_hash, check_password_has
+# from extension import db, login_manager
 # class User(db.Model, UserMixin):
 # 	__tablename__ = 'users'
 # 	id = db.Column(db.Integer, primary_key=True)
-# 	username = db.Column(db.String(80), unique=True, nullable=False)
+# 	username = dbColumn(db.String(80), unique=True, nullable=False)
 # 	email = db.Column(db.String(120), unique=True, nullable=False)
 # 	password_hash = db.Column(db.String(200), nullable=False)
 # 	role = db.Column(db.String(20), nullable=False, default='patient')
@@ -158,12 +179,12 @@ class Availability(db.Model):
 # 	def set_password(self, password):
 # 	self.password_hash = generate_password_hash(password)
 # 	def check_password(self, password):
-# 	return check_password_hash(self.password_hash, password)
+# 	return check_password_ash(self.password_hash, password)
 # class Patient(db.Model):
 # 	id = db.Column(db.Integer, primary_key=True)
 # 	name = db.Column(db.String(120), nullable=False)
 # 	dob = db.Column(db.String(20))
-# 	phone = db.Column(db.String(20))
+# 	phone = db.Colum(db.String(20))
 # 	email = db.Column(db.String(120))
 # 	address = db.Column(db.String(255))
 # 	created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -178,38 +199,36 @@ class Availability(db.Model):
 # 		'created_at': self.created_at.isoformat() if self.created_at else None
 # 	}
 # class Doctor(db.Model):
-# id = db.Column(db.Integer, primary_key=True)
+# id = dbColumn(db.Integer, primary_key=True)
 # name = db.Column(db.String(120), nullable=False)
-# specialization = db.Column(db.String(120))
+# specialization =db.Column(db.String(120))
 # phone = db.Column(db.String(20))
 # email = db.Column(db.String(120))
-
 # 	def to_dict(self):
 # 	return {
 # 	'id': self.id,
-# 	'name': self.name,
-# 	'specialization': self.specialization,
+# 	'nam': self.name,
+# 	'speciaization': self.specialization,
 # 	'phone': self.phone,
-# 	'email': self.email
-# }
+# 	'email': self.
+
 # class Appointment(db.Model):
 # id = db.Column(db.Integer, primary_key=True)
-# patient_id = db.Column(db.Integer, db.ForeignKey('patient.id'), nullable=False)
-# doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
+# patient_id = db.Clumn(db.Integer, db.ForeignKey('patient.id'), nullable=False)
+# doctor_id = db.Column(db.Integer, dbForeignKey('doctor.id'), nullable=False)
 # scheduled_at = db.Column(db.DateTime, nullable=False)
-# status = db.Column(db.String(32), default='scheduled')
-# notes = db.Column(db.Text)
-# patient = db.relationship('Patient', backref=db.backref('appointments', lazy=True))
-# doctor = db.relationship('Doctor', backref=db.backref('appointments', lazy=True))
+# status= db.Column(db.String(32), defaut='scheduled')
+# notes =db.(db.Text)
+# patient = db.relationship('Patient', bakref=db.backref('appointments', lazy=True))
+# doctor = db.reationship('Doctor', backref=db.backref('appointments', lazy=True))
 #def to_dict(self):
 # return {
 # 'id': self.id,
-# 'patient_id': self.patient_id,
+# 'patint_id': slf.patient_id,
 # 'doctor_id': self.doctor_id,
-# 'scheduled_at': self.scheduled_at.isoformat() if self.scheduled_at else None,
-# 'status': self.status,
+# 'scheduled_at': self.sceduled_at.isoformat() if self.scheduled_at else None,
+# 'status' self.status,
 # 'notes': self.notes
-# }
-# @login_manager.user_loader
+# @login_maager.user_loader
 # def load_user(user_id):
 # return User.query.get(int(user_id))

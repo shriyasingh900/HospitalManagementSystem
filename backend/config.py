@@ -2,20 +2,20 @@
 # from pathlib import Path
 # BASE_DIR = Path(__file__).resolve().parent
 # class Config:
-# SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret')
-# SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or f'sqlite:///{BASE_DIR / "app.db"}'
-# SQLALCHEMY_TRACK_MODIFICATIONS = False
+# SECRET_EY = os.environ.get('SECRET_KEY', 'dev-secret')
+# SQLALCHEMY_DATABASE_URI= os.environ.get('DATAASE_URL') or f'sqlite:///{BSE_DIR / "app.db"}'
+# SQLALCHEMY_TRACK_MODFICATIONS = False
 # import os
-# from pathlib import Path
+# from pathlib mport Path
 # from dotenv import load_dotenv
 # # Load .env if present
-# BASE_DIR = Path(__file__).resolve().parent
+# BASE_DIR = Path(__fle__).resolve().parent
 # env_path = BASE_DIR / '.env'
-# if env_path.exists():
+# if env_ath.exists():
 #  load_dotenv(env_path)
 # class Config:
-# SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-change-me')
-#   SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'app.db'}"
+# SECRET_KEY = osenviron.get('SECRET_KEY', 'dev-secret-change-me')
+#   SQLALCHEMY_DATABASE_URI = os.enviro.get('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'app.db'}"
 #  SQLALCHEMY_TRACK_MODIFICATIONS = False
 #  JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'jwt-secret-change-me'))
 #  PROPAGATE_EXCEPTIONS = True
@@ -23,22 +23,25 @@
 
 
 
-# This is the simple configuration file. 
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+# This is to simple confiiguration filee. 
 
-# Load .env if present
-BASE_DIR = Path(__file__).resolve().parent
-env_path = BASE_DIR / '.env'
-if env_path.exists():
-    load_dotenv(env_path)
+import os
 
 class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-change-me')
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'app.db'}"
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'hospital-management-secret-key'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///app.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'jwt-secret-change-me'))
-    PROPAGATE_EXCEPTIONS = True
 
+# Load .env if its presentt
 
+class DevelopmentConfig(Config):
+    DEBUG = True
+
+class ProductionConfig(Config):
+    DEBUG = False
+
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'default': DevelopmentConfig
+}

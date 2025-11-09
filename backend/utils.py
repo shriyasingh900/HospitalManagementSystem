@@ -1,36 +1,43 @@
-# Small helpers: role decorator and conflict check for double booking
-import os   
+# ====Small helpers---= role decorotor and conflict checking to double booking
+
 
 from functools import wraps
-from flask import jsonify
+from flask import flash, redirect, url_for
 from flask_login import current_user
-from .models import Appointment
 
-def role_required(*allowed_roles):
-    """Decorator to require a role (e.g. 'admin', 'doctor', 'patient')."""
-    def decorator(fn):
-        @wraps(fn)
-        def wrapper(*args, **kwargs):
-            if not current_user.is_authenticated:
-                return jsonify({"msg": "Authentication required"}), 401
-            if current_user.role not in allowed_roles:
-                return jsonify({"msg": "Forbidden - insufficient role"}), 403
-            return fn(*args, **kwargs)
-        return wrapper
-    return decorator
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'admin':
+            flash('Admin access required.', 'danger')
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
+# To simple slot checking it asumes apointment have discrete start timeing_____
+def doctor_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'doctor':
+            flash('Doctor access required.', 'danger')
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
+# To simple slot checking it asumes apointment have discrete start timeing------
+def patient_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'patient':
+            flash('Patient access required.', 'danger')
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
-def doctor_has_conflict(doctor_id, scheduled_at, db):
-    """Check if doctor already has an appointment at exact scheduled_at."""
-    # For simple slot checking this assumes appointments have discrete start times
-    conflict = Appointment.query.filter(
-        Appointment.doctor_id == doctor_id,
-        Appointment.status != 'cancelled',
-        Appointment.scheduled_at == scheduled_at
-    ).first()
-    return conflict is not None
 
 
 
+
+
+#+++++++++++++====================-------------------------------------------------------------------------------
 # from functools import wraps
 # from flask_jwt_extended import verify_jwt_in_request, get_jwt
 # from flask import jsonify

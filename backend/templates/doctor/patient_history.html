@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this's Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user-md me-2"></i>Doctor Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/doctor/dashboard" class="nav-link text-white">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/doctor/appointments" class="nav-link text-white">
+                            <i class="fas fa-calendar-alt me-2"></i>My Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/doctor/patient_history" class="nav-link active">
+                            <i class="fas fa-file-medical me-2"></i>Patient History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- its thr Main Content-===== -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Patient Treatment History</h1>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Treatment Records</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="treatmentsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Treatment Date</th>
+                                    <th>Follow-up Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- itll Will be populated by JavaScripting==== -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- its to Adding Treatments Forms======-->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Add New Treatment</h6>
+                </div>
+                <div class="card-body">
+                    <form id="treatmentForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Patient</label>
+                                    <select class="form-select" id="patient_id" required>
+                                        <option value="">Select Patient</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Appointment (Optional)</label>
+                                    <select class="form-select" id="appointment_id">
+                                        <option value="">Select Appointment</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Diagnosis</label>
+                            <textarea class="form-control" id="diagnosis" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Prescription</label>
+                            <textarea class="form-control" id="prescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Treatment Notes</label>
+                            <textarea class="form-control" id="treatment_notes" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Follow-up Date</label>
+                            <input type="datetime-local" class="form-control" id="follow_up_date">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Treatment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is for Show the nav bar and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, Dr. ${authService.getUser()?.username || 'Doctor'}!`;
+
+    async function loadTreatments() {
+        try {
+            const treatments = await authService.makeRequest('/doctor/treatments');
+            if (treatments) {
+                const tbody = document.querySelector('#treatmentsTable tbody');
+                tbody.innerHTML = treatments.map(treatment => `
+                    <tr>
+                        <td>${treatment.patient?.user?.username || 'N/A'}</td>
+                        <td>${treatment.diagnosis}</td>
+                        <td>${treatment.prescription || 'No prescription'}</td>
+                        <td>${new Date(treatment.treatment_date).toLocaleDateString()}</td>
+                        <td>${treatment.follow_up_date ? new Date(treatment.follow_up_date).toLocaleDateString() : 'Not scheduled'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" onclick="viewTreatment(${treatment.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading treatments:', error);
+        }
+    }
+// this is for View the treatment detailings
+    function viewTreatment(treatmentId) {
+        alert('View treatment details: ' + treatmentId);
+    }
+// this is to Submiting the treatment forms
+    document.getElementById('treatmentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const treatmentData = {
+            patient_id: document.getElementById('patient_id').value,
+            appointment_id: document.getElementById('appointment_id').value || null,
+            diagnosis: document.getElementById('diagnosis').value,
+            prescription: document.getElementById('prescription').value,
+            treatment_notes: document.getElementById('treatment_notes').value,
+            follow_up_date: document.getElementById('follow_up_date').value
+        };
+// this is to Making the requests to createing treatments
+        try {
+            const response = await authService.makeRequest('/doctor/treatments', {
+                method: 'POST',
+                body: JSON.stringify(treatmentData)
+            });
+            
+            if (response) {
+                alert('Treatment record created successfully!');
+                this.reset();
+                loadTreatments();
+            }
+        } catch (error) {
+            console.error('Error creating treatment:', error);
+            alert('Error creating treatment record');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadTreatments);
+</script>
+{% endblock %}

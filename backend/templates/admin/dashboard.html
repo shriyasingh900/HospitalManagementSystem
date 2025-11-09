@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this is thr Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user-shield me-2"></i>Admin Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/admin/dashboard" class="nav-link active">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manage_doctors" class="nav-link text-white">
+                            <i class="fas fa-user-md me-2"></i>Manage Doctors
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/manage_patients" class="nav-link text-white">
+                            <i class="fas fa-users me-2"></i>Manage Patients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/appointments" class="nav-link text-white">
+                            <i class="fas fa-calendar-alt me-2"></i>Appointments
+                        </a>
+                    </li>
+                </ul>
+                <hr>
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <strong id="adminName">Admin</strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                        <li><a class="dropdown-item" href="#" onclick="logout()">Sign out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- this's thr Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Admin Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshStats()">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- its the StatCard -->
+            <div class="row">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Doctors</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalDoctors">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-user-md fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Total Patients</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalPatients">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Total Appointments</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalAppointments">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Today's Appointments</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="todayAppointments">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- its thr Recent Activities -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Appointments</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="recentAppointments" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Date & Time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- itll Will be populated by Javascripts -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is for the Show the navgation bar and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Admin'}!`;
+    document.getElementById('adminName').textContent = authService.getUser()?.username || 'Admin';
+
+    // this is for Load Dashboard Stat
+    async function loadDashboard() {
+        try {
+            const stats = await authService.makeRequest('/admin/dashboard');
+            if (stats) {
+                document.getElementById('totalDoctors').textContent = stats.total_doctors;
+                document.getElementById('totalPatients').textContent = stats.total_patients;
+                document.getElementById('totalAppointments').textContent = stats.total_appointments;
+                document.getElementById('todayAppointments').textContent = stats.today_appointments;
+            }
+
+            // this is for Load Recent Apointment
+            const appointments = await authService.makeRequest('/admin/appointments');
+            if (appointments) {
+                const tbody = document.querySelector('#recentAppointments tbody');
+                tbody.innerHTML = appointments.slice(0, 5).map(appointment => `
+                    <tr>
+                        <td>${appointment.patient?.user?.username || 'N/A'}</td>
+                        <td>${appointment.doctor?.user?.username || 'N/A'}</td>
+                        <td>${new Date(appointment.appointment_date).toLocaleString()}</td>
+                        <td><span class="badge bg-${appointment.status === 'scheduled' ? 'primary' : appointment.status === 'completed' ? 'success' : 'danger'}">${appointment.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+// this is for Refresh Stat
+    async function refreshStats() {
+        await loadDashboard();
+    }
+
+    // this is for Initial Loadingand Event Listeners
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}

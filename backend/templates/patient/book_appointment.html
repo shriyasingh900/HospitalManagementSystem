@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- this's Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h4 class="text-center mb-4">
+                    <i class="fas fa-user me-2"></i>Patient Panel
+                </h4>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="/patient/dashboard" class="nav-link text-white">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/book_appointment" class="nav-link active">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/patient/history" class="nav-link text-white">
+                            <i class="fas fa-history me-2"></i>My History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- its thrMain Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Book Appointment</h1>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Available Doctors</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="doctorsList">
+                                <!-- all Doctor will be loaded herein===== -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Book Appointment</h6>
+                        </div>
+                        <div class="card-body">
+                            <form id="appointmentForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Doctor</label>
+                                    <select class="form-select" id="selectedDoctor" required>
+                                        <option value="">Choose a doctor first</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Appointment Date & Time</label>
+                                    <input type="datetime-local" class="form-control" id="appointmentDateTime" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Reason for Visit</label>
+                                    <textarea class="form-control" id="reason" rows="3" placeholder="Describe your symptoms or reason for appointment..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-check me-1"></i>Book Appointment
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- this is ti show all thr apointment -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">My Appointments</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="myAppointmentsTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>Doctor</th>
+                                            <th>Specialization</th>
+                                            <th>Appointment Date</th>
+                                            <th>Reason</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- itll Will be populated by Javascripting -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // this is for showin the nav bar and welcome mesage
+    document.getElementById('mainNav').style.display = 'block';
+    document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
+
+    let selectedDoctorId = null;
+// this is for Loading all thr Doctor
+    async function loadDoctors() {
+        try {
+            const doctors = await authService.makeRequest('/patient/doctors');
+            if (doctors) {
+                const doctorsList = document.getElementById('doctorsList');
+                const doctorSelect = document.getElementById('selectedDoctor');
+                
+                doctorsList.innerHTML = doctors.map(doctor => `
+                    <div class="col-md-6 mb-3">
+                        <div class="card doctor-card ${selectedDoctorId === doctor.id ? 'border-primary' : ''}" 
+                             onclick="selectDoctor(${doctor.id}, '${doctor.user?.username}', '${doctor.specialization}')"
+                             style="cursor: pointer;">
+                            <div class="card-body">
+                                <h6 class="card-title">Dr. ${doctor.user?.username || 'N/A'}</h6>
+                                <p class="card-text">
+                                    <small class="text-muted">${doctor.specialization}</small><br>
+                                    <span class="badge bg-${doctor.is_available ? 'success' : 'danger'}">
+                                        ${doctor.is_available ? 'Available' : 'Not Available'}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                doctorSelect.innerHTML = '<option value="">Select Doctor</option>' + 
+                    doctors.map(doctor => `
+                        <option value="${doctor.id}">Dr. ${doctor.user?.username} - ${doctor.specialization}</option>
+                    `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading doctors:', error);
+        }
+    }
+// this is for selecting althe doctor
+    function selectDoctor(doctorId, doctorName, specialization) {
+        selectedDoctorId = doctorId;
+        document.getElementById('selectedDoctor').value = doctorId;
+        
+        // Update cardstyle
+        document.querySelectorAll('.doctor-card').forEach(card => {
+            card.classList.remove('border-primary');
+        });
+        event.currentTarget.classList.add('border-primary');
+    }
+// this is for submiting the apointment forms
+    document.getElementById('appointmentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!selectedDoctorId) {
+            alert('Please select a doctor first');
+            return;
+        }
+
+        const appointmentData = {
+            doctor_id: selectedDoctorId,
+            appointment_date: document.getElementById('appointmentDateTime').value,
+            reason: document.getElementById('reason').value
+        };
+// this is to makings  the apointment request
+        try {
+            const response = await authService.makeRequest('/patient/appointments', {
+                method: 'POST',
+                body: JSON.stringify(appointmentData)
+            });
+            
+            if (response) {
+                alert('Appointment booked successfully!');
+                this.reset();
+                selectedDoctorId = null;
+                loadMyAppointments();
+                loadDoctors();
+            }
+        } catch (error) {
+            console.error('Error booking appointment:', error);
+            alert('Error booking appointment');
+        }
+    });
+// this is to loading the apointment
+    async function loadMyAppointments() {
+        try {
+            const appointments = await authService.makeRequest('/patient/appointments');
+            if (appointments) {
+                const tbody = document.querySelector('#myAppointmentsTable tbody');
+                tbody.innerHTML = appointments.map(appointment => `
+                    <tr>
+                        <td>Dr. ${appointment.doctor?.user?.username || 'N/A'}</td>
+                        <td>${appointment.doctor?.specialization || 'N/A'}</td>
+                        <td>${new Date(appointment.appointment_date).toLocaleString()}</td>
+                        <td>${appointment.reason || 'No reason provided'}</td>
+                        <td>
+                            <span class="badge bg-${getStatusBadgeColor(appointment.status)}">
+                                ${appointment.status}
+                            </span>
+                        </td>
+                        <td>
+                            ${appointment.status === 'scheduled' ? `
+                                <button class="btn btn-sm btn-outline-warning" onclick="updateAppointment(${appointment.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="cancelAppointment(${appointment.id})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : 'No actions'}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        } catch (error) {
+            console.error('Error loading appointments:', error);
+        }
+    }
+// this is for get the status badge colors
+    function getStatusBadgeColor(status) {
+        switch (status) {
+            case 'scheduled': return 'primary';
+            case 'completed': return 'success';
+            case 'cancelled': return 'danger';
+            default: return 'secondary';
+        }
+    }
+// this is to canceling the apointments
+    async function cancelAppointment(appointmentId) {
+        if (confirm('Are you sure you want to cancel this appointment?')) {
+            try {
+                const response = await authService.makeRequest(`/patient/appointments/${appointmentId}`, {
+                    method: 'DELETE'
+                });
+                if (response) {
+                    alert('Appointment cancelled successfully!');
+                    loadMyAppointments();
+                }
+            } catch (error) {
+                console.error('Error cancelling appointment:', error);
+                alert('Error cancelling appointment');
+            }
+        }
+    }
+// this is to updating the apointment
+    function updateAppointment(appointmentId) {
+        alert('Update appointment functionality: ' + appointmentId);
+        // Implementing update functionalties as need
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadDoctors();
+        loadMyAppointments();
+    });
+</script>
+
+<style>
+.doctor-card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,9 @@
+# all the requirements to run this project, including Flask and its extensions
+# create the virtual environment and install these packages to start thr project
+# to activate the virtual environment, we do it using `venv\Scripts\activate` on local Windows 
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-CORS==4.0.0
+Flask-Bcrypt==1.0.1
+Flask-JWT-Extended==4.5.3
+python-dotenv==1.0.0

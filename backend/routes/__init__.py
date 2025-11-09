@@ -1,22 +1,10 @@
-# from .routes import api_bp
-# from .auth_routes import auth_bp
+# this is to Folder Route
+# it iss to import all route blueprint\\\\\
+from .auth_routes import auth_routes
+from .admin_routes import admin_routes
+from .doctor_routes import doctor_routes
+from .patient_routes import patient_routes
 
-# __all__ = ['api_bp', 'auth_bp']
-
-
-from .auth_routes import auth_bp
-from .admin_routes import admin_bp
-from .doctor_routes import doctor_bp
-from .patient_routes import patient_bp
-from .appointment_routes import appointment_bp
-
-
-def register_routes(app):
-    #Registering all the  blueprints within the main Flask app...
-    app.register_blueprint(auth_bp, url_prefix="/api/auth")
-    app.register_blueprint(admin_bp, url_prefix="/api/admin")
-    app.register_blueprint(doctor_bp, url_prefix="/api/doctor")
-    app.register_blueprint(patient_bp, url_prefix="/api/patient")
-    app.register_blueprint(appointment_bp, url_prefix="/api/appointments")
+__all__ = ['auth_routes', 'admin_routes', 'doctor_routes', 'patient_routes']
 
 

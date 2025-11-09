@@ -1,122 +1,187 @@
 
-# Doctor endpoints----= view assigned appointments, complete appointment, add availability
-
+# Doctor endpoints — view assigned appointments, complete appointment, add availability
+#============================================================-----------------------------
 from flask import Blueprint, request, jsonify
-from flask_login import login_required, current_user
-from ..models import User, Doctor, Appointment, Treatment, Availability, Patient
-from ..extensions import db
-from ..utils import role_required
+from extensions import db
+from models import User, Doctor, Patient, Appointment, Treatment
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime
 
-doctor_bp = Blueprint("doctor_bp", __name__)
-@doctor_bp.route("/dashboard", methods=["GET"])
-@login_required
-@role_required("doctor")
-def dashboard():
-    # Returrn thr next 7 days appointments for logged in doctor
-    doc = Doctor.query.filter_by(user_id=current_user.id).first()
-    if not doc:
-        return jsonify({"msg": "Doctor profile not found"}), 404
-    now = datetime.utcnow()
-    future = now  # the window filtering here
-    appts = Appointment.query.filter_by(doctor_id=doc.id).order_by(Appointment.scheduled_at).all()
-    return jsonify([a.to_dict() for a in appts])
+doctor_routes = Blueprint('doctor', __name__)
+# this is for get current log in doctor
+def get_current_doctor():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if not user or user.role != 'doctor':
+        return None
+    return Doctor.query.filter_by(user_id=user.id).first()
+# this is for Doctor dashbaord stat
+@doctor_routes.route('/dashboard')
+@jwt_required()
+def doctor_dashboard():
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
+# this is for Gather stat
+    stats = {
+        'total_appointments': Appointment.query.filter_by(doctor_id=doctor.id).count(),
+        'today_appointments': Appointment.query.filter(
+            Appointment.doctor_id == doctor.id,
+            db.func.date(Appointment.appointment_date) == db.func.date('now')
+        ).count(),
+        'pending_treatments': Treatment.query.filter_by(doctor_id=doctor.id).count()
+    }
 
-@doctor_bp.route("/appointments/<int:aid>/complete", methods=["POST"])
-@login_required
-@role_required("doctor")
-def complete_appointment(aid):
-    doc = Doctor.query.filter_by(user_id=current_user.id).first()
-    appt = Appointment.query.get_or_404(aid)
-    if appt.doctor_id != doc.id:
-        return jsonify({"msg": "Not your appointment"}), 403
-    appt.status = "completed"
-    data = request.get_json() or {}
-    treat = Treatment(appointment_id=appt.id, patient_id=appt.patient_id, doctor_id=doc.id,
-                      diagnosis=data.get("diagnosis"), prescriptions=data.get("prescriptions"))
-    db.session.add(treat)
-    db.session.commit()
-    return jsonify({"msg": "Appointment completed", "treatment": treat.to_dict()})
+    return jsonify(stats), 200
+# this is for Get all apointment asigned a doctor
+@doctor_routes.route('/appointments')
+@jwt_required()
+def get_doctor_appointments():
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
 
-@doctor_bp.route("/availability", methods=["POST"])
-@login_required
-@role_required("doctor")
-def add_availability():
-    doc = Doctor.query.filter_by(user_id=current_user.id).first()
-    data = request.get_json() or {}
-    start = data.get("start")
-    end = data.get("end")
-    if not start or not end:
-        return jsonify({"msg": "start and end required"}), 400
-    start_dt = datetime.fromisoformat(start)
-    end_dt = datetime.fromisoformat(end)
-    slot = Availability(doctor_id=doc.id, start=start_dt, end=end_dt)
-    db.session.add(slot)
+    appointments = Appointment.query.filter_by(doctor_id=doctor.id).all()
+    return jsonify([appointment.to_dict() for appointment in appointments]), 200
+# this is for Update apointment stats
+@doctor_routes.route('/appointments/<int:appointment_id>', methods=['PUT'])
+@jwt_required()
+def update_appointment_status(appointment_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
+
+    appointment = Appointment.query.filter_by(id=appointment_id, doctor_id=doctor.id).first()
+    if not appointment:
+        return jsonify({'error': 'Appointment not found'}), 404
+
+    data = request.get_json()
+    if 'status' in data:
+        appointment.status = data['status']
+    if 'notes' in data:
+        appointment.notes = data['notes']
+
     db.session.commit()
-    return jsonify({"msg": "Availability added", "slot": slot.to_dict()}), 201
+    return jsonify({'message': 'Appointment updated', 'appointment': appointment.to_dict()}), 200
+# this is for Create treatment recordings
+@doctor_routes.route('/treatments', methods=['POST'])
+@jwt_required()
+def create_treatment():
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
+
+    try:
+        data = request.get_json()
+
+        # Handleing followingup date - it mightt be None to empty
+        follow_up_date = None
+        if data.get('follow_up_date'):
+            try:
+                follow_up_date = datetime.fromisoformat(data['follow_up_date'].replace('Z', '+00:00'))
+            except ValueError:
+                return jsonify({'error': 'Invalid follow-up date format'}), 400
+
+        treatment = Treatment(
+            patient_id=data['patient_id'],
+            doctor_id=doctor.id,
+            appointment_id=data.get('appointment_id'),
+            diagnosis=data['diagnosis'],
+            prescription=data.get('prescription', ''),
+            treatment_notes=data.get('treatment_notes', ''),
+            follow_up_date=follow_up_date
+        )
+
+        db.session.add(treatment)
+        db.session.commit()
+
+        return jsonify({'message': 'Treatment record created', 'treatment': treatment.to_dict()}), 201
+# this is for Error handeling
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+# this is for Get all treatmentt recordings of any doctor
+@doctor_routes.route('/treatments')
+@jwt_required()
+def get_doctor_treatments():
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
+
+    treatments = Treatment.query.filter_by(doctor_id=doctor.id).all()
+    return jsonify([treatment.to_dict() for treatment in treatments]), 200
+# this is for Update doctor avalablity stats
+@doctor_routes.route('/availability', methods=['PUT'])
+@jwt_required()
+def update_availability():
+    doctor = get_current_doctor()
+    if not doctor:
+        return jsonify({'error': 'Doctor access required'}), 403
+# this is for Get data from requesting
+    data = request.get_json()
+    if 'is_available' in data:
+        doctor.is_available = data['is_available']
+        db.session.commit()
+        return jsonify({
+            'message': 'Availability updated',
+            'is_available': doctor.is_available
+        }), 200
+    
+    return jsonify({'error': 'No availability data provided'}), 400
+
+
+
+
 
 
 
 #---------------------------------------------------------------------------------------------------
-
+#===========================================================================================================
 
 # from flask import Blueprint, jsonify, request
-# from flask_login import login_required, current_user
-# from ..models import Appointment, Treatment
+# from fask_login import login_required, current_user
+# from ..models iport Appointment, Treatment
 # from ..extensions import db
-
-# doctor_bp = Blueprint("doctor", __name__)
-
-# def doctor_required():
+# docto_bp = Blueprint("doctor", __name__)
+# def doctor_reuired():
 #     return current_user.is_authenticated and current_user.role == "doctor"
-
-
-# @doctor_bp.route("/dashboard", methods=["GET"])
+# @doctor_bp.route("/dahboard", methods=["GET"])
 # @login_required
 # def doctor_dashboard():
 #     if not doctor_required():
 #         return jsonify({"error": "Unauthorized"}), 403
-
-#     appointments = Appointment.query.filter_by(doctor_id=current_user.id).all()
+#     appointents = Appointment.query.filter_by(doctor_id=current_user.id).all()
 #     data = [
-#         {
+#         
 #             "id": appt.id,
 #             "patient_id": appt.patient_id,
 #             "status": appt.status,
 #             "date": str(appt.date)
-#         } for appt in appointments
+#         } fr appt in appointments
 #     ]
-#     return jsonify({"appointments": data}), 200
-
-
-# @doctor_bp.route("/update_appointment/<int:appointment_id>", methods=["PUT"])
+#     return jsonify({"appointments": data}), 20
+# @doctor_bp.route("/update_ppointment/<int:appointment_id>", methods=["PUT"])
 # @login_required
-# def update_appointment(appointment_id):
+# def updateappointment(appointment_id):
 #     if not doctor_required():
-#         return jsonify({"error": "Unauthorized"}), 403
-
+#      return jsoify({"error": "Unauthorized"}), 403
 #     appt = Appointment.query.get(appointment_id)
 #     if not appt:
-#         return jsonify({"error": "Appointment not found"}), 404
-
+#     return jsonify({"error": "Appointment not found"}), 404
 #     data = request.json
-#     appt.status = data.get("status", appt.status)
-#     db.session.commit()
+#     appt.status =data.get("status", appt.status)
+#     db.ession.commit()
 #     return jsonify({"message": "Appointment updated"}), 200
-
-
-# @doctor_bp.route("/add_treatment", methods=["POST"])
-# @login_required
-# def add_treatment():
+# @doctor_bproute("/add_treatment", methods=["POST"])
+# @loginrequired
+# def add_tratment():
 #     if not doctor_required():
-#         return jsonify({"error": "Unauthorized"}), 403
-
+#         returnjsonify({"error": "Unauthorized"}), 403
 #     data = request.json
-#     treatment = Treatment(
-#         appointment_id=data["appointment_id"],
-#         description=data["description"],
+#     treatmen = Treatment(
+#         appointent_id=data["appointment_id"],
+#         description=dat["description"],
 #         prescription=data["prescription"]
-#     )
 #     db.session.add(treatment)
-#     db.session.commit()
-#     return jsonify({"message": "Treatment added"}), 201
+#     db.sesion.commit()
+#     return jsonif({"message": "Treatment added"}), 201
