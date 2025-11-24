@@ -9,6 +9,17 @@ Frameworks on which the project is built:
 
 
 Setup (Windows PowerShell):
+1. cd backend
+2. python -m venv .venv
+3. .venv\Scripts\Activate.ps1
+4. pip install -r requirements.txt
+5. python app.py
+
+
+
+
+# Below steps are not required as per the new changes until the end of the line.
+Setup (Windows PowerShell):
 1. python -m venv .venv
 2. .venv\Scripts\Activate.ps1
 3. pip install -r requirements.txt

@@ -175,7 +175,7 @@ def register():
 
         db.session.commit()
         # this is for Generate acess token
-        access_token = create_access_token(identity=user.id)
+        access_token = create_access_token(identity=str(user.id))
         return jsonify({
             'message': 'User created successfully',
             'access_token': access_token,
@@ -195,7 +195,7 @@ def login():
         if not user or not user.check_password(data['password']):
             return jsonify({'error': 'Invalid credentials'}), 401
         # this is for Generateing acess token
-        access_token = create_access_token(identity=user.id)
+        access_token = create_access_token(identity=str(user.id))
         return jsonify({
             'message': 'Login successful',
             'access_token': access_token,

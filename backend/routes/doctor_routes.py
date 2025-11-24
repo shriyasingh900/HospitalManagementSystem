@@ -9,17 +9,24 @@ from datetime import datetime
 
 doctor_routes = Blueprint('doctor', __name__)
 # this is for get current log in doctor
-def get_current_doctor():
+def getCurrentDoctor():
     user_id = get_jwt_identity()
+    # tokens store subject as string; convert to int if possible for DB lookup
+    try:
+        if isinstance(user_id, str) and user_id.isdigit():
+            user_id = int(user_id)
+    except Exception:
+        pass
     user = User.query.get(user_id)
     if not user or user.role != 'doctor':
         return None
     return Doctor.query.filter_by(user_id=user.id).first()
+
 # this is for Doctor dashbaord stat
 @doctor_routes.route('/dashboard')
 @jwt_required()
-def doctor_dashboard():
-    doctor = get_current_doctor()
+def doctordashboard():
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 # this is for Gather stat
@@ -33,21 +40,25 @@ def doctor_dashboard():
     }
 
     return jsonify(stats), 200
+
+
 # this is for Get all apointment asigned a doctor
 @doctor_routes.route('/appointments')
 @jwt_required()
-def get_doctor_appointments():
-    doctor = get_current_doctor()
+def getDoctorAppointments():
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 
     appointments = Appointment.query.filter_by(doctor_id=doctor.id).all()
     return jsonify([appointment.to_dict() for appointment in appointments]), 200
+
+
 # this is for Update apointment stats
 @doctor_routes.route('/appointments/<int:appointment_id>', methods=['PUT'])
 @jwt_required()
-def update_appointment_status(appointment_id):
-    doctor = get_current_doctor()
+def updateAppointmentStatus(appointment_id):
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 
@@ -63,11 +74,12 @@ def update_appointment_status(appointment_id):
 
     db.session.commit()
     return jsonify({'message': 'Appointment updated', 'appointment': appointment.to_dict()}), 200
+
 # this is for Create treatment recordings
 @doctor_routes.route('/treatments', methods=['POST'])
 @jwt_required()
-def create_treatment():
-    doctor = get_current_doctor()
+def createTreatment():
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 
@@ -100,21 +112,25 @@ def create_treatment():
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
+    
+
 # this is for Get all treatmentt recordings of any doctor
 @doctor_routes.route('/treatments')
 @jwt_required()
-def get_doctor_treatments():
-    doctor = get_current_doctor()
+def getdoctortreatments():
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 
     treatments = Treatment.query.filter_by(doctor_id=doctor.id).all()
     return jsonify([treatment.to_dict() for treatment in treatments]), 200
 # this is for Update doctor avalablity stats
+
+
 @doctor_routes.route('/availability', methods=['PUT'])
 @jwt_required()
-def update_availability():
-    doctor = get_current_doctor()
+def updateAvailability():
+    doctor = getCurrentDoctor()
     if not doctor:
         return jsonify({'error': 'Doctor access required'}), 403
 # this is for Get data from requesting

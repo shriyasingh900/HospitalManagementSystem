@@ -17,7 +17,7 @@
 # SECRET_KEY = osenviron.get('SECRET_KEY', 'dev-secret-change-me')
 #   SQLALCHEMY_DATABASE_URI = os.enviro.get('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'app.db'}"
 #  SQLALCHEMY_TRACK_MODIFICATIONS = False
-#  JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'jwt-secret-change-me'))
+#  JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'hospital'))
 #  PROPAGATE_EXCEPTIONS = True
 
 

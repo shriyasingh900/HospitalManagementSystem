@@ -81,7 +81,7 @@ CORS(app)
 # this is for Configration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///hospital.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['JWT_SECRET_KEY'] = 'your-secret-key-change-in-production'
+app.config['JWT_SECRET_KEY'] = 'hospitalmanagementsyatem'
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=24)
 
 # Initializeing thr extension with app
@@ -97,65 +97,65 @@ def index():
     return render_template('base.html')
 
 @app.route('/login')
-def login_page():
+def loginPage():
     """Login pages"""
     return render_template('auth/login.html')
 
 @app.route('/register')
-def register_page():
+def registerPage():
     """Registration pages"""
     return render_template('auth/register.html')
 
 # Admin Routes
 @app.route('/admin/dashboard')
-def admin_dashboard_page():
+def adminDashboardPage():
     """Admin dashboard pages"""
     return render_template('admin/dashboard.html')
 
 @app.route('/admin/manage_doctors')
-def admin_manage_doctors_page():
+def adminManagedoctorsPage():
     """Admin manage doctors pages"""
     return render_template('admin/manage_doctors.html')
 
 @app.route('/admin/manage_patients')
-def admin_manage_patients_page():
+def adminManagePatientspage():
     """Admin manage patients pages"""
     return render_template('admin/manage_patients.html')
 
 @app.route('/admin/appointments')
-def admin_appointments_page():
+def adminAppointmentsPage():
     """Admin apointments pages"""
     return render_template('admin/appointments.html')
 
 # this is to Doctor Route
 @app.route('/doctor/dashboard')
-def doctor_dashboard_page():
+def doctorDashboardPage():
     """Doctor dashboard pages"""
     return render_template('doctor/dashboard.html')
 
-@app.route('/doctor/apointments')
-def doctor_appointments_page():
+@app.route('/doctor/appointments')
+def doctorAppointmentsPage():
     """Doctor apointments pages"""
-    return render_template('doctor/apointments.html')
+    return render_template('doctor/appointments.html')
 
 @app.route('/doctor/patient_history')
-def doctor_patient_history_page():
+def doctorPatientHistoryPage():
     """Doctor pateint history pages"""
-    return render_template('doctor/pateint_history.html')
+    return render_template('doctor/patient_history.html')
 
 # this is to Patient Route
 @app.route('/patient/dashboard')
-def patient_dashboard_page():
+def patientDashboardPage():
     """Pateint dashboard pages"""
-    return render_template('patient/dashbaord.html')
+    return render_template('patient/dashboard.html')
 
 @app.route('/patient/book_appointment')
-def patient_book_appointment_page():
+def patientBookAppointmentPage():
     """Pateint book apointment pages"""
-    return render_template('patient/book_apointment.html')
+    return render_template('patient/book_appointment.html')
 
 @app.route('/patient/history')
-def patient_history_page():
+def patientHistoryPage():
     """Patient history pages"""
     return render_template('patient/history.html')
 

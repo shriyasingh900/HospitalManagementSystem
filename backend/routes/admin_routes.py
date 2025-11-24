@@ -13,9 +13,15 @@ admin_routes = Blueprint('admin', __name__)
 # =========================
 # this is to Admin Authentcation
 # ============================================================
-def require_admin():
+def requireAdmin():
     # it is for fetch current user id from jwt token
     user_id = get_jwt_identity()
+    # tokens store subject as string; convert to int if possible for DB lookup
+    try:
+        if isinstance(user_id, str) and user_id.isdigit():
+            user_id = int(user_id)
+    except Exception:
+        pass
     user = User.query.get(user_id)
     
     # it is forquick check for admin role
@@ -31,9 +37,9 @@ def require_admin():
 # ============================================================
 @admin_routes.route('/dashboard')
 @jwt_required()
-def admin_dashboard():
+def adminDashboard():
     # verify admin first before showing dashboard data
-    admin = require_admin()
+    admin = requireAdmin()
     if not admin:
         return jsonify({'error': 'Admin access required'}), 403
 
@@ -58,9 +64,9 @@ def admin_dashboard():
 # ============================================================
 @admin_routes.route('/users')
 @jwt_required()
-def get_all_users():
+def getAllUsers():
     # for verify admin before giving all the user data's
-    admin = require_admin()
+    admin = requireAdmin()
     if not admin:
         return jsonify({'error': 'Admin access required'}), 403
     
@@ -76,9 +82,9 @@ def get_all_users():
 # ============================================================
 @admin_routes.route('/doctors')
 @jwt_required()
-def get_all_doctors():
+def getAllDoctors():
     # admin validation check
-    admin = require_admin()
+    admin = requireAdmin()
     if not admin:
         return jsonify({'error': 'Admin access required'}), 403
 
@@ -92,13 +98,14 @@ def get_all_doctors():
 # ============================================================
 @admin_routes.route('/patients')
 @jwt_required()
-def get_all_patients():
-    admin = require_admin()
+def getAllPatients():
+    admin = requireAdmin()
     if not admin:
         return jsonify({'error': 'Admin access required'}), 403
 
     # it issame logic as doctors, fetching all pateints
     patients = Patient.query.all()
+    print("Patients data", patients)
     return jsonify([patient.to_dict() for patient in patients]), 200
 
 
@@ -107,8 +114,8 @@ def get_all_patients():
 # ============================================================
 @admin_routes.route('/appointments')
 @jwt_required()
-def get_all_appointments():
-    admin = require_admin()
+def getAllAppointments():
+    admin = requireAdmin()
     if not admin:
         return jsonify({'error': 'Admin access required'}), 403
 

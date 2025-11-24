@@ -10,17 +10,26 @@ from datetime import datetime
 
 patient_routes = Blueprint('patient', __name__)
 # this is for Get current pateint helper functions
-def get_current_patient():
+def getCurrentPatient():
     user_id = get_jwt_identity()
+    # tokens store subject as string; convert to int if possible for DB lookup
+    try:
+        if isinstance(user_id, str) and user_id.isdigit():
+            user_id = int(user_id)
+    except Exception:
+        pass
     user = User.query.get(user_id)
     if not user or user.role != 'patient':
         return None
     return Patient.query.filter_by(user_id=user.id).first()
+
+
+
 # this is for Pateint dashbaord stat
 @patient_routes.route('/dashboard')
 @jwt_required()
-def patient_dashboard():
-    patient = get_current_patient()
+def patientDashboard():
+    patient = getCurrentPatient()
     if not patient:
         return jsonify({'error': 'Patient access required'}), 403
     # this is for Get pateint stat
@@ -35,11 +44,12 @@ def patient_dashboard():
     }
     
     return jsonify(stats), 200
+
 # this is for Manageing apointments route
 @patient_routes.route('/appointments', methods=['GET', 'POST'])
 @jwt_required()
-def manage_appointments():
-    patient = get_current_patient()
+def manageAppointments():
+    patient = getCurrentPatient()
     if not patient:
         return jsonify({'error': 'Patient access required'}), 403
     
@@ -75,11 +85,13 @@ def manage_appointments():
         except Exception as e:
             db.session.rollback()
             return jsonify({'error': str(e)}), 500
+        
+
 # this is for Updateing and deleting apointment route
 @patient_routes.route('/appointments/<int:appointment_id>', methods=['PUT', 'DELETE'])
 @jwt_required()
-def manage_appointment(appointment_id):
-    patient = get_current_patient()
+def manageAppointment(appointment_id):
+    patient = getCurrentPatient()
     if not patient:
         return jsonify({'error': 'Patient access required'}), 403
     # this is for Fetch apointment by a ids
@@ -101,21 +113,24 @@ def manage_appointment(appointment_id):
         db.session.delete(appointment)
         db.session.commit()
         return jsonify({'message': 'Appointment cancelled'}), 200
+    
+
 # this is for Getting pateint treatment history
 @patient_routes.route('/treatments')
 @jwt_required()
-def get_patient_treatments():
-    patient = get_current_patient()
+def getpatientTreatments():
+    patient = getCurrentPatient()
     if not patient:
         return jsonify({'error': 'Patient access required'}), 403
     
     treatments = Treatment.query.filter_by(patient_id=patient.id).all()
     return jsonify([treatment.to_dict() for treatment in treatments]), 200
+
 # this is for Getting avalable doctor
 @patient_routes.route('/doctors')
 @jwt_required()
-def get_available_doctors():
-    patient = get_current_patient()
+def getavailabledoctors():
+    patient = getCurrentPatient()
     if not patient:
         return jsonify({'error': 'Patient access required'}), 403
     
