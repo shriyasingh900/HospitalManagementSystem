@@ -1,4 +1,6 @@
 
+# // This is the blueprint for what a patient looks like in the db. defines all the fields i need to store
+# // to makes sure i dont save invalid data, sets the rules for required fields
 # Patient endpoints---= view profile, book appointment, view history
 # ============================================================
 
@@ -137,6 +139,10 @@ def getavailabledoctors():
     doctors = Doctor.query.filter_by(is_available=True).all()
     return jsonify([doctor.to_dict() for doctor in doctors]), 200
 
+
+
+
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 #-----------------------------------------------------------------------------------------------------
 #----------========================================================-----------------================

@@ -31,7 +31,7 @@ def requireAdmin():
     return user
 
 
-
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 # this is to Admin Dashbaord Stat
 # ============================================================

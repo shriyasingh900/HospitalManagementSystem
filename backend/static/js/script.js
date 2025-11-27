@@ -1,3 +1,4 @@
+//s This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 // this is thr Authservice for managing authentcation and API requestss
 class AuthService {
     static getToken() {
@@ -56,6 +57,7 @@ class AuthService {
         }
     }
 // this is to login a user
+// Puts all the calls to the backend api in one place.
     static async login(email, password) {
         try {
             const response = await this.makeRequest('/auth/login', {
@@ -75,6 +77,7 @@ class AuthService {
         }
     }
 // this is for register a user
+// Saves us from repeating the same code in every component.
     static async register(userData) {
         try {
             const response = await this.makeRequest('/auth/register', {
@@ -96,6 +99,7 @@ class AuthService {
 }
 
 // this is to Global auth service instances
+// Manages the login state for the whole app pretty much.
 const authService = AuthService;
 
 // this is to Utility function
@@ -107,6 +111,7 @@ function formatDate(dateString) {
     });
 }
 // this is to format date and timeings
+// Has some quick links to other parts of the application.
 function formatDateTime(dateString) {
     return new Date(dateString).toLocaleString('en-US', {
         year: 'numeric',
@@ -139,12 +144,13 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // this is to Global logout function
+// Provides the functions for logging in and out globally.
 function logout() {
     if (confirm('Are you sure you want to logout?')) {
         authService.logout();
     }
 }
-
+// Lets any component check if the user is logged in or not.
 // thia is for Show loading spinner
 function showLoading() {
     // this is for Implement loading spinner if it id needed

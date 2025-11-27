@@ -1,4 +1,6 @@
 
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
+#============================================================-----------------------------
 # Doctor endpoints — view assigned appointments, complete appointment, add availability
 #============================================================-----------------------------
 from flask import Blueprint, request, jsonify

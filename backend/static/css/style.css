@@ -1,4 +1,5 @@
 /* Custom Styles for Hospital Management System */
+/* This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality. */
 
 .sidebar {
     min-height: 100vh;
@@ -26,7 +27,7 @@
     background-color: #e2e5e7;
     min-height: 100vh;
 }
-
+/* The main app component, the big container for everything. */
 .dashboard-card {
     border-radius: 10px;
     transition: transform 0.2s, box-shadow 0.2s;
@@ -48,27 +49,27 @@
     background-color: #e6e8ed;
     border-bottom: 1px solid #d6d9e4;
 }
-
+/* Primary Border */
 .border-left-primary {
     border-left: 0.26rem solid #4464c4 !important;
 }
-
+/* Success Border */
 .border-left-success {
     border-left: 0.26rem solid #1db47c !important;
 }
-
+/* Info Border */
 .border-left-info {
     border-left: 0.26rem solid #29bad0 !important;
 }
-
+/* Warning Border */
 .border-left-warning {
     border-left: 0.26rem solid #f1ba30 !important;
 }
-
+/* Text Sizes */
 .text-xs {
     font-size: 0.7rem;
 }
-
+/* Table Styles */
 .table th {
     border-top: none;
     background-color: #e8eaee;
@@ -79,17 +80,18 @@
 .btn {
     border-radius: 0.36rem;
 }
-
+/* Form Controls */
+/* The form for putting in new patient details. */
 .form-control, .form-select {
     border-radius: 0.36rem;
     border: 1px solid #c2c4d2;
 }
-
+/* Focus States */
 .form-control:focus, .form-select:focus {
     border-color: #4769d1;
     box-shadow: 0 0 0 0.2rem rgba(62, 94, 192, 0.25);
 }
-
+/* Navbar */
 .navbar-brand {
     font-weight: 610;
 }

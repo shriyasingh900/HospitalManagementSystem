@@ -36,6 +36,7 @@ def patient_required(f):
 
 
 
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 #+++++++++++++====================-------------------------------------------------------------------------------
 # from functools import wraps

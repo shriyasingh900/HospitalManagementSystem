@@ -12,6 +12,7 @@
 # app.run(debug=True, port=5000)
 
 
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 # run.py----====Entry point to run thr Flask applicaition.______
 

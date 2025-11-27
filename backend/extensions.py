@@ -13,6 +13,7 @@
 # jwt = JWTmanager()
 # cors = CORS()
 
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 
 

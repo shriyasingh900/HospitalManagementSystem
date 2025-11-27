@@ -20,6 +20,9 @@
 #  JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'hospital'))
 #  PROPAGATE_EXCEPTIONS = True
 
+# // Handles talking to the databases, the connection stuff.
+# // to makes sure we can actualy conect before try to do anything else
+# // Got the URL and pasword hiden away in here
 
 
 

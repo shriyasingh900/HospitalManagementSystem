@@ -156,11 +156,13 @@ class Treatment(db.Model):
 
 
 
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 
 
-
-
+#---------------------------------------------------------------------------
+# // The main screen you see after you log in successfully to shows a quick overview, like todays appointments count
+# // Has some quick links to other parts of the application
 
 #-----------------++++++++++++++====================================================================
 # from datetime import datetime

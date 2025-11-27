@@ -103,6 +103,8 @@
 
 
 
+# // All the URL paths for anything to do with patients. So like adding a new patient or getting a list of them all.
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 
 

@@ -34,7 +34,9 @@
 #   else:
 #  print("Admin already exists")
 
-
+# // Checks if the user is logged in before letting them in. and to Looks for that token in the header to verify its them.
+# // Stops peoples from acesing stuff they shouldnt.
+# This is my Hospital Management System project. It contains basic code to demonstrate a simple UI and functionality.
 
 # Run once after migrations to createthe  initial admin
 

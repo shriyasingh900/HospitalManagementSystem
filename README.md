@@ -8,7 +8,7 @@ Frameworks on which the project is built:
 3) SQLite for database (No other database is permitted)
 
 
-Setup (Windows PowerShell):
+# Below steps to run the project files
 1. cd backend
 2. python -m venv .venv
 3. .venv\Scripts\Activate.ps1
@@ -18,7 +18,7 @@ Setup (Windows PowerShell):
 
 
 
-# Below steps are not required as per the new changes until the end of the line.
+# Below steps are to run the previous version file
 Setup (Windows PowerShell):
 1. python -m venv .venv
 2. .venv\Scripts\Activate.ps1
@@ -29,8 +29,6 @@ Setup (Windows PowerShell):
 7. flask --app run db upgrade
 8. python run.py
 
-
-File Run
 
 1) Virtual Environment- & C:/Users/shriy/Downloads/Hospital-Management-System/.venv/Scripts/Activate.ps1
 

@@ -61,7 +61,8 @@
 
 
 
-
+# // This file is the starting point of our backend part section to sets up the aplication, connect to database, and configure
+# // The server is initialized here and listens for incoming req the specify ports
 
 
 
