@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- this's Sidebar -->
+        <!-- this's Sidebars -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <!-- its thr Main Content -->
+        <!-- its thr Mains Contents -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">My Appointments</h1>
@@ -58,7 +58,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- itll Will be populated by Javascripting -->
+                                <!-- itll Will be a populated by a  Javascripting -->
                             </tbody>
                         </table>
                     </div>
@@ -67,9 +67,9 @@
         </div>
     </div>
 </div>
-
+<!-- Shows paganations and results statisticss clearly -->
 <script>
-    // this is for Show nav and welcome mesage
+    // this is for a Shows navs and welcomes mesage
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, Dr. ${authService.getUser()?.username || 'Doctor'}!`;
 
@@ -107,7 +107,7 @@
             console.error('Error loading appointments:', error);
         }
     }
-
+    // Popups dialoges components for users interactions -->
     async function updateAppointmentStatus(appointmentId, status) {
         try {
             const response = await authService.makeRequest(`/doctor/appointments/${appointmentId}`, {
@@ -130,7 +130,7 @@
                 body: JSON.stringify({ notes })
             });
             if (response) {
-                // Succes - theres nno need to alert for every note change
+                // Succes - theres nno needs alerts for every notes save changes
             }
         } catch (error) {
             console.error('Error updating appointment notes:', error);
@@ -139,13 +139,13 @@
 
     function startTreatment(appointmentId) {
         alert('Start treatment for appointment: ' + appointmentId);
-        // its to Redirect to thr treatment page or open modal
+        // its to Redirecting to thr treatments pages or opens modals
     }
 
     document.addEventListener('DOMContentLoaded', loadAppointments);
 </script>
 {% endblock %}
 
-<!-- Let me you book a new apoinment for a pateint with a doctors. -->
-<!-- Has dropdowns to pick the pateint and the avalable doctors. -->
-<!-- Includeing a date pick and time selectr for chosing the slots. -->
+<!-- Lets me you books a new apoinments for a pateints with a doctors. -->
+<!-- Has dropdowns to picks the pateints and the avalables doctors. -->
+<!-- Includeings a dates picks and times selectrs for chosings the slots. -->

@@ -38,8 +38,8 @@
                                 <option value="admin">Admin</option>
                             </select>
                         </div>
-                        
-                        <!-- Doctors Feilds---- -->
+                        <!-- Customizables widgetes areaes and notificationes paneles -->
+                        <!-- Doctor's Feilds---- -->
                         <div id="doctorFields" style="display: none;">
                             <h6 class="border-bottom pb-2">Doctor Information</h6>
                             <div class="mb-3">
@@ -56,7 +56,7 @@
                             </div>
                         </div>
                         
-                        <!-- Pateint Feilds----- -->
+                        <!-- Pateints Feilds----- -->
                         <div id="patientFields" style="display: none;">
                             <h6 class="border-bottom pb-2">Patient Information</h6>
                             <div class="row">
@@ -101,7 +101,7 @@
                                 </select>
                             </div>
                         </div>
-
+                        <!-- Handleing logins credentials and validations erors -->
                         <button type="submit" class="btn btn-primary w-100 mb-3">
                             <i class="fas fa-user-plus me-2"></i>Register
                         </button>
@@ -115,7 +115,7 @@
         </div>
     </div>
 </div>
-
+<!-- Users authenticataion froms -->
 <script>
     document.getElementById('role').addEventListener('change', function() {
         const doctorFields = document.getElementById('doctorFields');
@@ -134,7 +134,7 @@
             password: document.getElementById('password').value,
             role: document.getElementById('role').value
         };
-
+        // Includeing avatars uploades and accountes settings configurationes -->
         if (userData.role === 'doctor') {
             userData.specialization = document.getElementById('specialization').value;
             userData.license_number = document.getElementById('license_number').value;
@@ -147,7 +147,7 @@
             userData.emergency_contact = document.getElementById('emergency_contact').value;
             userData.blood_type = document.getElementById('blood_type').value;
             userData.address = "Not provided";
-        } // // its the Template for the login ndd registering page
+        } // // its the Tempalates for the logins ndd registering pages
 
         try {
             const response = await authService.register(userData);
@@ -163,5 +163,6 @@
             messageDiv.innerHTML = '<div class="alert alert-danger">Registration failed. Please try again.</div>';
         }
     });
+    //<!-- Maintainings sites while explains the issue clearly -->
 </script>
 {% endblock %}

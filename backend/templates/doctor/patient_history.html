@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- this's Sidebar -->
+        <!-- this's Sidebares -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <!-- its thr Main Content-===== -->
+        <!-- its thr Mains Contents-===== -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Patient Treatment History</h1>
@@ -53,14 +53,14 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- itll Will be populated by JavaScripting==== -->
+                                <!-- itll Will be a  populated by  a JavaScripting==== -->
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- its to Adding Treatments Forms======-->
+            <!-- its to Addings Treatments Froms======-->
             <div class="card shadow">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Add New Treatment</h6>
@@ -112,7 +112,7 @@
 </div>
 
 <script>
-    // this is for Show the nav bar and welcome mesage
+    // this is for Shows the navs bars and welcomes mesage
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, Dr. ${authService.getUser()?.username || 'Doctor'}!`;
 
@@ -140,11 +140,11 @@
             console.error('Error loading treatments:', error);
         }
     }
-// this is for View the treatment detailings
+// this is for Views the treatments detailings
     function viewTreatment(treatmentId) {
         alert('View treatment details: ' + treatmentId);
     }
-// this is to Submiting the treatment forms
+// this is to Submitings the treatments froms
     document.getElementById('treatmentForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         
@@ -156,7 +156,7 @@
             treatment_notes: document.getElementById('treatment_notes').value,
             follow_up_date: document.getElementById('follow_up_date').value
         };
-// this is to Making the requests to createing treatments
+// this is to Makings the requests to createing treatments
         try {
             const response = await authService.makeRequest('/doctor/treatments', {
                 method: 'POST',
@@ -173,7 +173,7 @@
             alert('Error creating treatment record');
         }
     });
-
+   // this is to Loadings the treatments when the a documents is loadeds
     document.addEventListener('DOMContentLoaded', loadTreatments);
 </script>
 {% endblock %}

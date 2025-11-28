@@ -44,7 +44,7 @@
             </div>
         </div>
 
-        <!-- this's thr Main Content -->
+        <!-- this's thr Mains Contents -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Admin Dashboard</h1>
@@ -57,7 +57,7 @@
                 </div>
             </div>
 
-            <!-- its the StatCard -->
+            <!-- its they StatCard -->
             <div class="row">
                 <div class="col-xl-3 col-md-6 mb-4">
                     <div class="card border-left-primary shadow h-100 py-2">
@@ -92,7 +92,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!--this is thr Apointments Cards--> 
                 <div class="col-xl-3 col-md-6 mb-4">
                     <div class="card border-left-info shadow h-100 py-2">
                         <div class="card-body">
@@ -128,7 +128,7 @@
                 </div>
             </div>
 
-            <!-- its thr Recent Activities -->
+            <!-- its thr Recents Activities -->
             <div class="row">
                 <div class="col-12">
                     <div class="card shadow mb-4">
@@ -160,12 +160,12 @@
 </div>
 
 <script>
-    // this is for the Show the navgation bar and welcome mesage
+    // this is for the Shows the navgations bars and welcomes mesages
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Admin'}!`;
     document.getElementById('adminName').textContent = authService.getUser()?.username || 'Admin';
 
-    // this is for Load Dashboard Stat
+    // this is for Loads Dashboards Stats
     async function loadDashboard() {
         try {
             const stats = await authService.makeRequest('/admin/dashboard');
@@ -176,7 +176,7 @@
                 document.getElementById('todayAppointments').textContent = stats.today_appointments;
             }
 
-            // this is for Load Recent Apointment
+            // this is for Loads Recents Apointments
             const appointments = await authService.makeRequest('/admin/appointments');
             if (appointments) {
                 const tbody = document.querySelector('#recentAppointments tbody');
@@ -193,16 +193,16 @@
             console.error('Error loading dashboard:', error);
         }
     }
-// this is for Refresh Stat
+// this is to Refreshs Stats
     async function refreshStats() {
         await loadDashboard();
     }
 
-    // this is for Initial Loadingand Event Listeners
+    // this is for Initials Loadingand Event Listeners
     document.addEventListener('DOMContentLoaded', loadDashboard);
 </script>
 {% endblock %}
 
-<!-- The main hub page after you succesful log in. -->
-<!-- to Shows quick stats and links to other sections of the app. -->
-<!-- Builts with cards and a sidebar nav for easy navigations int the ap -->
+<!-- The mains hubs pages after yours sucesful log in. -->
+<!-- to Shows quicks stats and links to others sections of the apps. -->
+<!-- Builts with cards and a sidebars navs for easys navigations int the aps -->

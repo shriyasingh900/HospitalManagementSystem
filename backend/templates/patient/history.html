@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- its thr Sidebar -->
+        <!-- its thr Sidebars -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,13 +29,13 @@
             </div>
         </div>
 
-        <!-- this's Main Content -->
+        <!-- this's Mains Contents -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">My Medical History</h1>
             </div>
 
-            <!-- its thr Treatment History of pateint -->
+            <!-- its thr Treatments Historys of pateints -->
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Treatment History</h6>
@@ -54,14 +54,14 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- itll Will be populated by javaScripting======= -->
+                                <!-- itll Will be a populated by a javaScripting======= -->
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- its to thr Apointment History+++++ -->
+            <!-- its to thr Apointmentes Historys+++++ -->
             <div class="card shadow">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Appointment History</h6>
@@ -79,7 +79,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- itll Will be populated by JavaScripting++++ -->
+                                <!-- itll Will be  a populated by a JavaScripting++++ -->
                             </tbody>
                         </table>
                     </div>
@@ -90,7 +90,7 @@
 </div>
 
 <script>
-    // this is for showing the nav bar and welcome mesage
+    // this is for showings the navs bars and welcomes mesage
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
 
@@ -114,7 +114,7 @@
             console.error('Error loading treatment history:', error);
         }
     }
-// this is for showin the apointment history of pateint
+// this is for showin the apointmentes historys of pateints
     async function loadAppointmentHistory() {
         try {
             const appointments = await authService.makeRequest('/patient/appointments');
@@ -138,7 +138,7 @@
             console.error('Error loading appointment history:', error);
         }
     }
-// this is for get the status badge colors
+// this is for gets the status badges colors
     function getStatusBadgeColor(status) {
         switch (status) {
             case 'scheduled': return 'primary';
@@ -147,7 +147,7 @@
             default: return 'secondary';
         }
     }
-// this is to loading a treatment and a apointment history when some document is loaded
+// this is to loadings a treatments and a apointmentes historys when somes documents is loadeds
     document.addEventListener('DOMContentLoaded', function() {
         loadTreatmentHistory();
         loadAppointmentHistory();

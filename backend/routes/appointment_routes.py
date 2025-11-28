@@ -23,6 +23,10 @@ def init_appointment_routes(app):
             })
         return jsonify(result)
 
+
+
+
+
 # // to Schema for apointments, links a patient to a doctor ad make stores the date and time and what the appointment is for.
 # This is my Hospital Management System project.   It contains basic code to demonstrate a simple UI and functionality. 
 #----------------------------------------------------------------------------------------------------

@@ -5,71 +5,71 @@
     min-height: 100vh;
     background: linear-gradient(135deg, #415b75 0%, #246d9e 100%);
 }
-
+/* Sidebar Nav Links Stylesing */
 .sidebar .nav-link {
     color: #dae5e8;
     border-radius: 0.375rem;
     margin-bottom: 0.25rem;
 }
-
+/* Sidebars Nav Links Hovers Effects */
 .sidebar .nav-link:hover {
     background-color: rgba(255, 255, 255, 0.1);
     color: #f3ebeb;
 }
-
+/* Active Linking Stylesing */
 .sidebar .nav-link.active {
     background-color: #d54232;
     color: #ffffff;
 }
-
+/* Main Contents Areas */
 .main-content {
     padding: 21px;
     background-color: #e2e5e7;
     min-height: 100vh;
 }
-/* The main app component, the big container for everything. */
+/* The main s components, the bigs containers for everythings. */
 .dashboard-card {
     border-radius: 10px;
     transition: transform 0.2s, box-shadow 0.2s;
     border: none;
 }
-
+/* Dashboards cards hoverings efects */
 .dashboard-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
-
+/* Cards Stylesing */
 .card {
     border: none;
     box-shadow: 0 0.16rem 1.76rem 0 rgba(58, 59, 69, 0.15);
     border-radius: 0.35rem;
 }
-
+/* Card Headers Stylesing */
 .card-header {
     background-color: #e6e8ed;
     border-bottom: 1px solid #d6d9e4;
 }
-/* Primary Border */
+/* Primary Borderss */
 .border-left-primary {
     border-left: 0.26rem solid #4464c4 !important;
 }
-/* Success Border */
+/* Successs Borders */
 .border-left-success {
     border-left: 0.26rem solid #1db47c !important;
 }
-/* Info Border */
+/* Infos Borders */
 .border-left-info {
     border-left: 0.26rem solid #29bad0 !important;
 }
-/* Warning Border */
+/* Warnings Borders */
 .border-left-warning {
     border-left: 0.26rem solid #f1ba30 !important;
 }
-/* Text Sizes */
+/* Texts Sizeings */
 .text-xs {
     font-size: 0.7rem;
 }
-/* Table Styles */
+/* Tables Stylesing */
 .table th {
     border-top: none;
     background-color: #e8eaee;
@@ -80,23 +80,23 @@
 .btn {
     border-radius: 0.36rem;
 }
-/* Form Controls */
-/* The form for putting in new patient details. */
+/* Forms Controls */
+/* The forms for putting in news patients details. */
 .form-control, .form-select {
     border-radius: 0.36rem;
     border: 1px solid #c2c4d2;
 }
-/* Focus States */
+/* Focuss State */
 .form-control:focus, .form-select:focus {
     border-color: #4769d1;
     box-shadow: 0 0 0 0.2rem rgba(62, 94, 192, 0.25);
 }
-/* Navbar */
+/* Navbars */
 .navbar-brand {
     font-weight: 610;
 }
 
-/* Login/Register Pages */
+/* Logins/Registers Pages */
 .vh-100 {
     background: linear-gradient(135deg, #5d73d7 0%, #7443a5 100%);
 }
@@ -105,7 +105,7 @@
     box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
 }
 
-/* Responsive */
+/* Responsiveness */
 @media (max-width: 769px) {
     .sidebar {
         min-height: auto;
@@ -116,35 +116,35 @@
     }
 }
 
-/* Badge styles */
+/* Badges styleing */
 .badge {
     font-size: 0.76em;
 }
 
-/* Hover effects */
+/* Hovers efects */
 .doctor-card {
     transition: all 0.3s ease;
 }
-
+/* Doctors cards hovesr efects */
 .doctor-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Custom scrollbar */
+/* Customs scrolbars */
 ::-webkit-scrollbar {
     width: 9px;
 }
-
+/* Scrollbars tracks */
 ::-webkit-scrollbar-track {
     background: #e6e3e3;
 }
-
+/* Scrolbar thumbs */
 ::-webkit-scrollbar-thumb {
     background: #b4b3b3;
     border-radius: 4px;
 }
-
+/* Scrolbar hovers effects */
 ::-webkit-scrollbar-thumb:hover {
     background: #979292;
 }

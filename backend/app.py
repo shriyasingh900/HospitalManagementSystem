@@ -58,7 +58,7 @@
 #   @app.route('/')
 #   def index():
 #    return {"message": "Hospital Management API running"}
-
+# this is my hospital management system backend app.py file with simple code file for better understand
 
 
 # // This file is the starting point of our backend part section to sets up the aplication, connect to database, and configure

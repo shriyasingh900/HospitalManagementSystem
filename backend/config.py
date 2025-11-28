@@ -19,6 +19,7 @@
 #  SQLALCHEMY_TRACK_MODIFICATIONS = False
 #  JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', os.environ.get('SECRET_KEY', 'hospital'))
 #  PROPAGATE_EXCEPTIONS = True
+# this is my hospital management system project with simplified code to understand betterly
 
 # // Handles talking to the databases, the connection stuff.
 # // to makes sure we can actualy conect before try to do anything else

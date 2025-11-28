@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- this's Sidebar -->
+        <!-- this's Sidebars -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <!-- its thr Main Content -->
+        <!-- its thr Mains Contents -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Doctor Dashboard</h1>
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <!-- StatCard---=== -->
+            <!-- StatsCards---=== -->
             <div class="row">
                 <div class="col-xl-4 col-md-6 mb-4">
                     <div class="card border-left-primary shadow h-100 py-2">
@@ -58,7 +58,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- it is the Configurations for users preferancs-->
                 <div class="col-xl-4 col-md-6 mb-4">
                     <div class="card border-left-success shadow h-100 py-2">
                         <div class="card-body">
@@ -94,7 +94,7 @@
                 </div>
             </div>
 
-            <!-- Todays Apointment------- -->
+            <!-- Todays Apointmentes------- -->
             <div class="row">
                 <div class="col-12">
                     <div class="card shadow mb-4">
@@ -117,7 +117,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- itll Will be populated by Javascripting -->
+                                        <!-- itll Will be a  populated by  a Javascripting -->
                                     </tbody>
                                 </table>
                             </div>
@@ -130,7 +130,7 @@
 </div>
 
 <script>
-    // this is for show the nav bar and welcome mesage
+    // this is for a shows the navs bars and welcomes mesages
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, Dr. ${authService.getUser()?.username || 'Doctor'}!`;
 
@@ -143,14 +143,14 @@
                 document.getElementById('totalTreatments').textContent = stats.pending_treatments;
             }
 
-            // its to Loading todays apointment
+            // its to Loadings todays apointmentes
             const appointments = await authService.makeRequest('/doctor/appointments');
             if (appointments) {
                 const today = new Date().toDateString();
                 const todayAppointments = appointments.filter(apt => 
                     new Date(apt.appointment_date).toDateString() === today
                 );
-                
+                // it is for Populate the tablees
                 const tbody = document.querySelector('#todayAppointmentsTable tbody');
                 tbody.innerHTML = todayAppointments.map(appointment => `
                     <tr>
@@ -174,7 +174,7 @@
             console.error('Error loading doctor dashboard:', error);
         }
     }
-
+   // Helpers to gets badges colors baseds on statuss
     function getStatusBadgeColor(status) {
         switch (status) {
             case 'scheduled': return 'primary';
@@ -186,13 +186,13 @@
 
     function startConsultation(appointmentId) {
         alert('Start consultation for appointment: ' + appointmentId);
-        // Implementing consultaton functonalty
+        // Implementings consultatons functonaltys
     }
 
     async function refreshStats() {
         await loadDoctorDashboard();
     }
-
+    // <!-- Pateint doctors processing -->
     document.addEventListener('DOMContentLoaded', loadDoctorDashboard);
 </script>
 {% endblock %}

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- this's side bar---- -->
+        <!-- this's sides bars---- -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <!--this is thr Main Content ====-->
+        <!--this is thr Mains Contents ====-->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Patient Dashboard</h1>
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <!-- Statcards +++-->
+            <!-- Statscards +++-->
             <div class="row">
                 <div class="col-xl-4 col-md-6 mb-4">
                     <div class="card border-left-primary shadow h-100 py-2">
@@ -58,7 +58,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- this is to upcomngs apointmntes-->
                 <div class="col-xl-4 col-md-6 mb-4">
                     <div class="card border-left-success shadow h-100 py-2">
                         <div class="card-body">
@@ -75,7 +75,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!--this is to treatmnt histary-->
                 <div class="col-xl-4 col-md-6 mb-4">
                     <div class="card border-left-info shadow h-100 py-2">
                         <div class="card-body">
@@ -94,7 +94,7 @@
                 </div>
             </div>
 
-            <!-- this is to dislaying all the upcomings apointsments -->
+            <!-- this is to dislayings all thr upcomings apointsments -->
             <div class="row">
                 <div class="col-12">
                     <div class="card shadow mb-4">
@@ -117,7 +117,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- itll Will be populated by JavaScripting===== -->
+                                        <!-- itll Will be a populated a by JavaScripting===== -->
                                     </tbody>
                                 </table>
                             </div>
@@ -130,7 +130,7 @@
 </div>
 
 <script>
-    // this is to showing the nav bar and welcome mesage
+    // this is to showings the navs bars and welcomes mesage
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
 
@@ -143,13 +143,13 @@
                 document.getElementById('treatmentHistory').textContent = stats.treatment_history;
             }
 
-            // this is to loading upcoming apointment
+            // this is to loadings upcomings apointmentes
             const appointments = await authService.makeRequest('/patient/appointments');
             if (appointments) {
                 const upcoming = appointments.filter(apt => 
                     new Date(apt.appointment_date) > new Date() && apt.status === 'scheduled'
                 );
-                // Populateing the upcoming apointments tables
+                // Populateing the upcomings apointmentes tabless
                 const tbody = document.querySelector('#upcomingAppointmentsTable tbody');
                 tbody.innerHTML = upcoming.map(appointment => `
                     <tr>
@@ -176,7 +176,7 @@
             console.error('Error loading patient dashboard:', error);
         }
     }
-// this is for get the status badge colors
+// this is for s the status badges colors
     function getStatusBadgeColor(status) {
         switch (status) {
             case 'scheduled': return 'primary';
@@ -185,11 +185,11 @@
             default: return 'secondary';
         }
     }
-// this is for reschdule apointment
+// this is for reschdules apointmentes
     function rescheduleAppointment(appointmentId) {
         alert('Reschedule appointment: ' + appointmentId);
     }
-// this is for canceling apointment
+// this is for cancelings apointmentes
     async function cancelAppointment(appointmentId) {
         if (confirm('Are you sure you want to cancel this appointment?')) {
             try {
@@ -206,7 +206,7 @@
             }
         }
     }
-// this is for refreshin the stat
+// this is for refreshin the stats
     async function refreshStats() {
         await loadPatientDashboard();
     }

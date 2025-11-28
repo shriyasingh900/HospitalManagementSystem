@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- its the side bars -->
+        <!-- its the sides bars -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <!-- its the Main Content it is for All apointments-->
+        <!-- its the Mains Contents it is for Alls apointments-->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">All Appointments</h1>
@@ -75,10 +75,10 @@
 </div>
 
 <script>
-    // this is for Show navigation
+    // this is to Shows navigations
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Admin'}!`;
-// this is for Load apointment
+// this is for Loads apointments
     async function loadAppointments() {
         try {
             const appointments = await authService.makeRequest('/admin/appointments');
@@ -120,11 +120,11 @@
             default: return 'secondary';
         }
     }
-// this is for View apointment
+// this is for Viewing apointmentt
     function viewAppointment(appointmentId) {
         alert('View appointment: ' + appointmentId);
     }
-// this is for Update apointmentss
+// this is for Updateing apointmentss
     function updateAppointment(appointmentId) {
         alert('Update appointment: ' + appointmentId);
     }
@@ -133,6 +133,6 @@
 </script>
 {% endblock %}
 
-<!-- This main starting page thats loads everything up. -->
-<!-- that pulls in all the css and the javascript bundleing. -->
-<!-- This is the first the server send to an browser. -->
+<!-- This mains startings pages thats loads everythings up. -->
+<!-- that pulls in all the css and thr javascripts bundleing. -->
+<!-- This is the firsts the servers sends to an browsers. -->

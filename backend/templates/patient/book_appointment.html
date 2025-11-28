@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <!-- this's Sidebar -->
+        <!-- this's Sidebars -->
         <div class="col-md-3 col-lg-2 sidebar bg-dark text-white vh-100">
             <div class="d-flex flex-column flex-shrink-0 p-3">
                 <h4 class="text-center mb-4">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <!-- its thrMain Content -->
+        <!-- its thrMain Contents -->
         <div class="col-md-9 col-lg-10 main-content">
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">Book Appointment</h1>
@@ -43,7 +43,7 @@
                         </div>
                         <div class="card-body">
                             <div class="row" id="doctorsList">
-                                <!-- all Doctor will be loaded herein===== -->
+                                <!-- all Doctors will be a loaded herein===== -->
                             </div>
                         </div>
                     </div>
@@ -78,7 +78,7 @@
                 </div>
             </div>
 
-            <!-- this is ti show all thr apointment -->
+            <!-- this is ti show all thr apointmentes -->
             <div class="row mt-4">
                 <div class="col-12">
                     <div class="card shadow">
@@ -99,7 +99,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- itll Will be populated by Javascripting -->
+                                        <!-- itll Will be a populated by a  Javascripting -->
                                     </tbody>
                                 </table>
                             </div>
@@ -112,12 +112,12 @@
 </div>
 
 <script>
-    // this is for showin the nav bar and welcome mesage
+    // this is for showin the navs bars and welcomes mesage
     document.getElementById('mainNav').style.display = 'block';
     document.getElementById('userWelcome').textContent = `Welcome, ${authService.getUser()?.username || 'Patient'}!`;
 
     let selectedDoctorId = null;
-// this is for Loading all thr Doctor
+// this is for Loadings all thr Doctors
     async function loadDoctors() {
         try {
             const doctors = await authService.makeRequest('/patient/doctors');
@@ -152,18 +152,18 @@
             console.error('Error loading doctors:', error);
         }
     }
-// this is for selecting althe doctor
+// this is for selectings althe doctor's
     function selectDoctor(doctorId, doctorName, specialization) {
         selectedDoctorId = doctorId;
         document.getElementById('selectedDoctor').value = doctorId;
         
-        // Update cardstyle
+        // Updateing cardstyles
         document.querySelectorAll('.doctor-card').forEach(card => {
             card.classList.remove('border-primary');
         });
         event.currentTarget.classList.add('border-primary');
     }
-// this is for submiting the apointment forms
+// this is for submitings the apointments formes
     document.getElementById('appointmentForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         
@@ -177,7 +177,7 @@
             appointment_date: document.getElementById('appointmentDateTime').value,
             reason: document.getElementById('reason').value
         };
-// this is to makings  the apointment request
+// this is to makings  the apointments requestes
         try {
             const response = await authService.makeRequest('/patient/appointments', {
                 method: 'POST',
@@ -196,7 +196,7 @@
             alert('Error booking appointment');
         }
     });
-// this is to loading the apointment
+// this is to loadings the apointments
     async function loadMyAppointments() {
         try {
             const appointments = await authService.makeRequest('/patient/appointments');
@@ -230,7 +230,7 @@
             console.error('Error loading appointments:', error);
         }
     }
-// this is for get the status badge colors
+// this is for get the statuss badges colors
     function getStatusBadgeColor(status) {
         switch (status) {
             case 'scheduled': return 'primary';
@@ -239,7 +239,7 @@
             default: return 'secondary';
         }
     }
-// this is to canceling the apointments
+// this is to cancelings the apointments
     async function cancelAppointment(appointmentId) {
         if (confirm('Are you sure you want to cancel this appointment?')) {
             try {
@@ -256,10 +256,10 @@
             }
         }
     }
-// this is to updating the apointment
+// this is to updatings the apointmentes
     function updateAppointment(appointmentId) {
         alert('Update appointment functionality: ' + appointmentId);
-        // Implementing update functionalties as need
+        // Implementings updates functionalties as needs
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -276,6 +276,6 @@
 </style>
 {% endblock %}
 
-<!-- From for registering a brand new pateint into an system. -->
-<!-- Lots input feilds for all the personal and contact details. -->
-<!-- Had a submit button that sends my data to create an record. -->
+<!-- Froms for registerings a brands news pateints into an systems. -->
+<!-- Lots inputs feilds for all the personales and contacts detailss. -->
+<!-- Had a submits buttons that sends my datas to creates an records. -->

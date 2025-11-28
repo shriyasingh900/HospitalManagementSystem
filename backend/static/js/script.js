@@ -4,11 +4,11 @@ class AuthService {
     static getToken() {
         return localStorage.getItem('token');
     }
-// this is to setting the token
+// this is to settings the tokens
     static setToken(token) {
         localStorage.setItem('token', token);
     }
-// this is to geting the user detail
+// this is to getings the users details
     static getUser() {
         const user = localStorage.getItem('user');
         return user ? JSON.parse(user) : null;
@@ -17,20 +17,20 @@ class AuthService {
     static setUser(user) {
         localStorage.setItem('user', JSON.stringify(user));
     }
-// this is to logging out a user
+// this is to loggings out a users
     static logout() {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/login';
     }
-// this is to making a api request
+// this is to makings a api's requests
     static async makeRequest(url, options = {}) {
         const token = this.getToken();
         const headers = {
             'Content-Type': 'application/json',
             ...options.headers
         };
-// this is to authorizating a token
+// this is to authorizatings a tokens
         if (token) {
             headers['Authorization'] = `Bearer ${token}`;
         }
@@ -56,8 +56,8 @@ class AuthService {
             return null;
         }
     }
-// this is to login a user
-// Puts all the calls to the backend api in one place.
+// this is to logins a users
+// Puts all the calls to the backends api's in one places.
     static async login(email, password) {
         try {
             const response = await this.makeRequest('/auth/login', {
@@ -76,8 +76,8 @@ class AuthService {
             return null;
         }
     }
-// this is for register a user
-// Saves us from repeating the same code in every component.
+// this is for registers a users
+// Saves us from repeatings the same codes in every components.
     static async register(userData) {
         try {
             const response = await this.makeRequest('/auth/register', {
@@ -98,11 +98,11 @@ class AuthService {
     }
 }
 
-// this is to Global auth service instances
-// Manages the login state for the whole app pretty much.
+// this is to Globals auths services instances
+// Manageings the logins states for the whole apps pretty much.
 const authService = AuthService;
 
-// this is to Utility function
+// this is to Utility's functions
 function formatDate(dateString) {
     return new Date(dateString).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -110,8 +110,8 @@ function formatDate(dateString) {
         day: 'numeric'
     });
 }
-// this is to format date and timeings
-// Has some quick links to other parts of the application.
+// this is to formats dates and timeings
+// Has somes quicks links to others parts of the aplication.
 function formatDateTime(dateString) {
     return new Date(dateString).toLocaleString('en-US', {
         year: 'numeric',
@@ -122,41 +122,41 @@ function formatDateTime(dateString) {
     });
 }
 
-// this is tfor Check authentcation on a page loading
+// this is tfor Checks authentcations on a pages loadings
 document.addEventListener('DOMContentLoaded', function() {
     const currentUser = authService.getUser();
     const currentPath = window.location.pathname;
 
-    //  if any user is logged in and try to access auth , it redirect to dashboard
+    //  if any users is logged in and trys to acess auths , it redirects to dashboards
     if (currentUser && (currentPath === '/login' || currentPath === '/register')) {
         window.location.href = `/${currentUser.role}/dashboard`;
     }
 
-    // If any  user is not logged in and trys to acess protect pages, thn redirect to login
+    // If any  users is not logged in and trys to acess protect pages, thn redirect to login
     if (!currentUser && !['/login', '/register', '/'].includes(currentPath)) {
         window.location.href = '/login';
     }
 
-    // If some user is logged in and on is home page, thn redirect to dashboard
+    // If somes users is logged in and on is homes pages, thn redirects to dashboards
     if (currentUser && currentPath === '/') {
         window.location.href = `/${currentUser.role}/dashboard`;
     }
 });
 
-// this is to Global logout function
-// Provides the functions for logging in and out globally.
+// this is to Globals logouts functions
+// Provides the functions for loggings in and out global.
 function logout() {
     if (confirm('Are you sure you want to logout?')) {
         authService.logout();
     }
 }
-// Lets any component check if the user is logged in or not.
+// Lets any components checks if the users is loggeds in or not.
 // thia is for Show loading spinner
 function showLoading() {
-    // this is for Implement loading spinner if it id needed
+    // this is for Implements loadings spinners if it id needed
 }
 
-// this is for Hide loading spinners
+// this is for Hideing loading spinners
 function hideLoading() {
-    // this is for Implement hideing loading spinners if it'd needed
+    // this is for Implements hideing loadings spinners if it'd needed
 }
